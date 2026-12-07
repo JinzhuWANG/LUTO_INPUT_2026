@@ -1,0 +1,35 @@
+# RAW data is never committed: only the download scripts and the provenance notes are.
+# This applies to the top-level RAW/ and to every contributor's <Name>_build/RAW/.
+# (Some sources are not public, e.g. the CSIRO livestock map: they must never be pushed.)
+**/RAW/**
+!**/RAW/**/
+!**/RAW/**/*.py
+!**/RAW/**/*.md
+
+# PROCESSED grids are rebuilt by the scripts and too large for git; the .png previews,
+# tabular .csv outputs, scripts and READMEs are committed.
+**/PROCESSED/**/*.nc
+**/PROCESSED/**/*.tif
+**/PROCESSED/**/*.tiff
+**/PROCESSED/**/*.npy
+**/PROCESSED/**/*.npz
+**/PROCESSED/**/*.h5
+**/PROCESSED/**/*.zip
+
+# GDAL / GIS side files
+*.aux.xml
+*.ovr
+*.tfw
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
+desktop.ini

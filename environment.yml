@@ -1,0 +1,30 @@
+# The libraries the scripts of LUTO_2.0_input_data_2026 use, at the versions they were run with
+# (the 'luto' conda env on aquila, 2026-12-01).
+#
+# Rule: list only the libraries a script imports directly, pinned to the version it ran with; add one in the same
+# change that first imports it. Their own dependencies (e.g. GDAL under rasterio) are left to conda.
+#   RAW/Base_1_NLUM_2010-2011.py                   python standard library only
+#   RAW/Base_2_NLUM_2020-2021.py                   python standard library only
+#   script_BASE_NLUM_MASK_and_Area.py              numpy, pandas, pyproj, rasterio, rioxarray, xarray, affine, matplotlib
+#   RAW/Zone_download_all.py                       python standard library only
+#   script_REGION_zones.py                         numpy, pandas, geopandas, rioxarray, xarray, rasterio, scipy; matplotlib
+#                                                  (not imported, but xarray's .plot needs it)
+#   RAW/Landuse_1_AussieGRASS_pasture_growth.py    python standard library only
+#   script_LUMAP_1_pasture_productivity.py         numpy, pyproj, rioxarray, xarray, scipy, matplotlib
+#
+# Create: conda env create -f environment.yml
+name: luto_input_2026
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14.7
+  - numpy=2.4.6
+  - pandas=3.0.3
+  - geopandas=1.1.4
+  - rasterio=1.5.1
+  - pyproj=3.8.0
+  - scipy=1.18.1
+  - rioxarray=0.23.0
+  - xarray=2026.7.0
+  - affine=3.0.1
+  - matplotlib=3.11.2
