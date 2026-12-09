@@ -8,7 +8,7 @@ long-fed feedlot cattle (`short`, `mid`, `long`).
 
 | Parameters | Source |
 |---|---|
-| final and entry liveweight, mortality, days on feed, GHG and water of the feedlot systems | Wiedemann, S. G., Davis, R. J., McGahan, E. J., Murphy, C. M. & Redding, M. R. (2017). Resource use and greenhouse gas emissions from grain-finishing beef cattle in seven Australian feedlots: a life cycle assessment. *Animal Production Science* 57, 1149-1162. [!] table numbers for entry liveweight and days on feed to be confirmed |
+| final and entry liveweight, mortality, days on feed, GHG and water of the feedlot systems | Wiedemann, S. G., Davis, R. J., McGahan, E. J., Murphy, C. M. & Redding, M. R. (2017). Resource use and greenhouse gas emissions from grain-finishing beef cattle in seven Australian feedlots: a life cycle assessment. *Animal Production Science* 57, 1149-1162. Entry and exit liveweight, days on feed and mortality are the means of Table 1 (also Table 2), and GHG (9.9, 9.4 and 10.6 kg CO2-e per kg LW) and water (296, 308 and 206 L per kg LW) are the cradle-to-gate results in the text, excluding land use and direct land use change |
 | GHG and water of grass-finished cattle | back-calculated from the grass-finished comparison in the Discussion of Wiedemann et al. (2017) |
 | share of head on feed by system | Condon, J. (2025), Beef Central, segmented days-on-feed data |
 | cost per kg carcass weight | Beef Central trading budgets of 5 June 2024 and 19 June 2025 |
