@@ -22,5 +22,4 @@ The values are typed into the script exactly as in the earlier files, so the scr
 
 ## Note
 
-The head on feed are the cattle in feedlots at one time (standing stock). The cattle finished in a year are about two
-to four times as many (MLA feedlot survey, June quarter 2024).
+The head on feed are the cattle in feedlots at one time (standing stock).

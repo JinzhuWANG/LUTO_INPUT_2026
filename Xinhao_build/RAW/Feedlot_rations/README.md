@@ -12,7 +12,7 @@
 
 The commodity names differ in case from the groups of `Feed_rations_AUS.xlsx` in the food demand model (for example
 `Winter cereals` and `Winter Cereals`). The processing script matches them without regard to case and stops if a
-commodity has no group, so the feedlot grain is not dropped as it was in the Ag2050 runs.
+commodity has no group, so the feedlot grain is not dropped.
 
 ## How it was obtained (compiled by hand)
 
@@ -22,7 +22,3 @@ commodity has no group, so the feedlot grain is not dropped as it was in the Ag2
 | Earlier location | `myCode/Ag2050/0_original_data/Cattle_feed_parameter.xlsx` (18,041 bytes, sha256 `89842a5731d986a145b072feac08927a1d8eb36547584bcedfc4d3498251cee3`), xinhaopan/luto-2.0, branch `paper3`, commit `e437ad2` (2026-11-10) |
 | Source of the rations | Wiedemann et al. (2017), *Animal Production Science* 57, 1149-1162. Each value is the commodity purchase per tonne of ration in Table 5 multiplied by the mean dry matter intake in Table 1 (9.0, 10.7 and 10.1 kg per head per day for short-, mid- and long-fed cattle) and divided by 1,000 |
 | Can it be shared? | Yes |
-
-## Known problems
-
-- Table 5 is on an as-fed basis, while the intake in Table 1 is on a dry matter basis, so the rations mix the two bases.
