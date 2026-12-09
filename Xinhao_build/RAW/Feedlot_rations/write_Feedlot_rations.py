@@ -1,5 +1,8 @@
 """Write the hand-compiled feedlot finishing rations to feedlot_rations.csv (run from this folder).
 
+Each value is kg per tonne of ration (as fed) in Table 5 of Wiedemann et al. (2017) times the mean dry matter
+intake in their Table 1 (9.0, 10.7 and 10.1 kg per head per day), divided by 1,000.
+
 One row per feed ingredient. short_fed, mid_fed and long_fed are kg of the ingredient per head per day on feed.
 multiplier is the fraction of the ingredient that is a LUTO commodity grown for feed (0 for by-products, 0.325 for
 silage). The sources are in README.md.
@@ -11,7 +14,7 @@ ROWS = [
     ('Winter cereals', 'barley', 1.000, 0, 0.6813, 1.01329, 1.38067),
     ('Winter cereals', 'wheat', 1.000, 0, 2.0304, 3.16506, 3.12393),
     ('Summer cereals', 'maize', 1.000, 0, 0.6183, 0.00000, 0.00000),
-    ('Summer cereals', 'sorghum', 1.000, 0, 2.8008, 3.16506, 3.12393),
+    ('Summer cereals', 'sorghum', 1.000, 0, 2.8008, 3.09658, 1.58873),
     ('Sugar', 'molasses', 0.000, 1, 0.0000, 0.00000, 0.00000),
     ('Cotton', 'cottonseed meal', 0.000, 1, 0.0000, 0.00000, 0.00000),
     ('Cotton', 'white fluffy cottonseed', 0.000, 1, 0.0000, 0.00000, 0.00000),

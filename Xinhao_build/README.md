@@ -89,8 +89,6 @@ every feed value equals 0 in its base year.
 
 - [!] The national herd behind the share series of `Feedlot_cattle_share/` is not documented. Dividing head on feed
   by the share gives 25.07 million head in 2010, and FAOSTAT cattle stocks do not reproduce the series.
-- [!] In `Feedlot_rations/`, sorghum for mid- and long-fed cattle repeats the wheat values. The sources give 3.09658
-  and 1.58873 kg per head per day, not 3.16506 and 3.12393.
 - [!] The head on feed are the cattle in feedlots at one time (standing stock), not the cattle finished in a year.
   The Australian Lot Feeders' Association and Meat & Livestock Australia (MLA) survey for the June quarter of 2024
   reports 1,418,192 head on feed and 2,782,276 head turned off in FY2023, so the share of beef from feedlots, and with

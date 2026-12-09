@@ -25,6 +25,6 @@ commodity has no group, so the feedlot grain is not dropped as it was in the Ag2
 
 ## Known problems
 
-- [!] Sorghum for mid- and long-fed cattle repeats the wheat values (3.16506 and 3.12393). Table 5 gives 289.4 and
-  157.3 kg per tonne, which would give 3.09658 and 1.58873. Short-fed sorghum (2.8008) and all other values match.
+- In the Ag2050 workbook, sorghum for mid- and long-fed cattle repeated the wheat values (3.16506 and 3.12393).
+  They are corrected here to 3.09658 and 1.58873 from the 289.4 and 157.3 kg per tonne in Table 5.
 - Table 5 is on an as-fed basis, while the intake in Table 1 is on a dry matter basis, so the rations mix the two bases.
