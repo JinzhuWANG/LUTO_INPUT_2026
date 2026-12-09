@@ -1,0 +1,26 @@
+# Cattle on feed and their share of the national herd
+
+`write_Feedlot_cattle_share.py` writes `feedlot_cattle_share.csv` with three columns.
+
+| Column | Years | What |
+|---|---|---|
+| `year` | 1996 to 2025 | calendar year |
+| `cattle_on_feed_head` | 1996 to 2025 | cattle in Australian feedlots (head) |
+| `share_of_national_herd_pct` | 2005 to 2024 | cattle on feed as a percentage of the national cattle herd |
+
+## How it was obtained (compiled by hand)
+
+| Field | What |
+|---|---|
+| Who compiled it | Xinhao Pan, Deakin University |
+| Earlier location | `myCode/Ag2050/0_original_data/Cattle_number.xlsx` (head on feed, 9,390 bytes, sha256 `bcf0135ce00e032b6e4ba5ecff017bb02b78eff17bafbee1b43cf4bdb780c2de`) and the share hard-coded in `myCode/Ag2050/1_Scripts/5_Feedlots_percent.py`, both in xinhaopan/luto-2.0, branch `paper3`, commit `e437ad2` (2026-11-10) |
+| Source of head on feed | [!] the quarterly feedlot surveys of the Australian Lot Feeders' Association (ALFA) and Meat & Livestock Australia (MLA); the release used for each year is not recorded |
+| Source of the national herd | [!] not recorded; head on feed divided by the share gives 25.07 million head in 2010 |
+| Can it be shared? | [!] the numbers are compiled from published survey totals; licence to be confirmed |
+
+The values are typed into the script exactly as in the earlier files, so the script is the record of the numbers.
+
+## Note
+
+The head on feed are the cattle in feedlots at one time (standing stock). The cattle finished in a year are about two
+to four times as many (MLA feedlot survey, June quarter 2024).
