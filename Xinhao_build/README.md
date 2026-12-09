@@ -88,11 +88,13 @@ every feed value equals 0 in its base year.
 ## Open items
 
 - [!] The national herd behind the share series of `Feedlot_cattle_share/` is not documented. Dividing head on feed
-  by the share gives 25.07 million head in 2010.
+  by the share gives 25.07 million head in 2010, and FAOSTAT cattle stocks do not reproduce the series.
+- [!] The source of the rations in `Feedlot_rations/` is not documented.
 - [!] The head on feed are the cattle in feedlots at one time (standing stock), not the cattle finished in a year.
   The Australian Lot Feeders' Association and Meat & Livestock Australia (MLA) survey for the June quarter of 2024
   reports 1,418,192 head on feed and 2,782,276 head turned off in FY2023, so the share of beef from feedlots, and with
   it the effect of the module, is likely understated. The method is kept as in the published study for now.
 - [!] The table numbers in Wiedemann et al. (2017) for entry liveweight and days on feed are not yet confirmed.
+- All inputs here are compiled from published sources and can be shared.
 - The grass-finished baseline uses the 2010-base `.h5` livestock layers. It will move to the 2020-21 layers once the
   livestock economics of this repository are built.

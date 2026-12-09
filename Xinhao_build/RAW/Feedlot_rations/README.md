@@ -20,5 +20,5 @@ commodity has no group, so the feedlot grain is not dropped as it was in the Ag2
 |---|---|
 | Who compiled it | Xinhao Pan, Deakin University |
 | Earlier location | `myCode/Ag2050/0_original_data/Cattle_feed_parameter.xlsx` (18,041 bytes, sha256 `89842a5731d986a145b072feac08927a1d8eb36547584bcedfc4d3498251cee3`), xinhaopan/luto-2.0, branch `paper3`, commit `e437ad2` (2026-11-10) |
-| Source of the rations | [!] not recorded in the workbook |
-| Can it be shared? | [!] to be confirmed |
+| Source of the rations | [!] not recorded in the workbook or in the Paper 3 supplement, which cites sources for the system coefficients only |
+| Can it be shared? | Yes |
