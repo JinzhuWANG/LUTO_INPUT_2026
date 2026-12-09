@@ -14,7 +14,7 @@ FEEDLOT_HEAD = {
     2023: 1241995, 2024: 1412016, 2025: 1538250,
 }
 
-# Cattle on feed as a share of the national cattle herd (%), 2005-2024
+# Mean cattle on feed over the four quarters as a share of the ABS beef cattle herd at 30 June (%), 2005-2024
 FEEDLOT_SHARE_PCT = {
     2005: 2.993448832, 2006: 3.224167607, 2007: 2.697157709, 2008: 2.427415254, 2009: 2.638308551,
     2010: 2.83266584, 2011: 2.703190004, 2012: 2.704179349, 2013: 2.821993961, 2014: 3.117485935,

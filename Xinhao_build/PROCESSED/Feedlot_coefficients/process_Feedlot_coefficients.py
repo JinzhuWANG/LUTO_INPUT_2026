@@ -7,7 +7,7 @@ Run from the repository root after the five RAW folders are filled (see Xinhao_b
 Writes feedlot_coefficients.csv (long format) and feedlot_coefficients.png next to this script.
 
 Steps
-1. Feedlot share. The share of the national cattle herd on feed (2005-2024) is projected to 2100 with
+1. Feedlot share. The share of the national beef cattle herd on feed (2005-2024) is projected to 2100 with
    ETS(A,Ad,N). Low is the lower bound of the 95 % prediction interval, Medium the mean forecast, High the upper
    bound of the 80 % interval and Very_High the upper bound of the 95 % interval. A projected share is not allowed to
    fall below the observed 2010 share (only Low reaches it, from 2039).

@@ -32,7 +32,7 @@ python Xinhao_build/PROCESSED/Feedlot_coefficients/process_Feedlot_coefficients.
 
 | Folder | What | How it is obtained |
 |---|---|---|
-| `Feedlot_cattle_share/` | cattle on feed (head), 1996 to 2025, and their share of the national herd, 2005 to 2024 | compiled by hand from industry surveys, typed into the script |
+| `Feedlot_cattle_share/` | cattle on feed (head), 1996 to 2025, and their share of the national beef cattle herd, 2005 to 2024 | compiled by hand from the feedlot survey and ABS herd estimates, typed into the script |
 | `Feedlot_rations/` | daily feedlot ration of 13 ingredients for short-, mid- and long-fed cattle | compiled by hand, typed into the script |
 | `Cattle_system_coefficients/` | liveweights, days on feed, mortality, emissions, water, cost and price per system | values from published sources, typed into the script with the source of each row |
 | `FoodDemand_feed_rations/` | `Feed_rations_AUS.xlsx` of the food demand model | copied from the private au.food.demand repository |
@@ -42,7 +42,7 @@ python Xinhao_build/PROCESSED/Feedlot_coefficients/process_Feedlot_coefficients.
 
 `process_Feedlot_coefficients.py` runs five steps, written out at the top of the script.
 
-1. The share of the national herd on feed (2005 to 2024) is projected to 2100 with an exponential smoothing model with
+1. The share of the national beef cattle herd on feed (2005 to 2024) is projected to 2100 with an exponential smoothing model with
    additive damped trend, ETS(A,Ad,N). The four levels are the lower bound of the 95% prediction interval (Low), the
    mean forecast (Medium), the upper bound of the 80% interval (High) and the upper bound of the 95% interval
    (Very_High). No projected share falls below the observed 2010 share of 2.83%, and only Low reaches this floor,
@@ -87,8 +87,6 @@ every feed value equals 0 in its base year.
 
 ## Open items
 
-- [!] The national herd behind the share series of `Feedlot_cattle_share/` is not documented. Dividing head on feed
-  by the share gives 25.07 million head in 2010, and FAOSTAT cattle stocks do not reproduce the series.
 - [!] The head on feed are the cattle in feedlots at one time (standing stock), not the cattle finished in a year.
   The Australian Lot Feeders' Association and Meat & Livestock Australia (MLA) survey for the June quarter of 2024
   reports 1,418,192 head on feed and 2,782,276 head turned off in FY2023, so the share of beef from feedlots, and with
