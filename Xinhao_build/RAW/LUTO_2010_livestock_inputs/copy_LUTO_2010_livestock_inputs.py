@@ -1,4 +1,4 @@
-"""Copy the six livestock layers of the LUTO2 2010-base input data (run from this folder).
+"""Copy the six livestock layers of the LUTO2 2010-base input data, next to this script.
 
     python copy_LUTO_2010_livestock_inputs.py /path/to/LUTO2/input
 
@@ -22,5 +22,5 @@ for name, sha in SHA256.items():
         for block in iter(lambda: f.read(1 << 24), b''):
             h.update(block)
     assert h.hexdigest() == sha, f'{src} has sha256 {h.hexdigest()}, README.md records {sha}'
-    shutil.copy2(src, name)
+    shutil.copy2(src, Path(__file__).resolve().parent / name)
     print('copied', src)

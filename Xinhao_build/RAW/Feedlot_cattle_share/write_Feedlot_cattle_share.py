@@ -1,8 +1,9 @@
-"""Write the hand-compiled feedlot cattle series to feedlot_cattle_share.csv (run from this folder).
+"""Write the hand-compiled feedlot cattle series to feedlot_cattle_share.csv, next to this script.
 
 The values are typed in from the sources listed in README.md. Nothing can be downloaded, so this script is the
 record of the numbers, and README.md says where each column comes from.
 """
+from pathlib import Path
 import pandas as pd
 
 # Cattle on feed (head), ALFA and MLA quarterly feedlot surveys, 1996-2025
@@ -25,5 +26,5 @@ FEEDLOT_SHARE_PCT = {
 df = pd.DataFrame({'year': list(FEEDLOT_HEAD)})
 df['cattle_on_feed_head'] = df.year.map(FEEDLOT_HEAD)
 df['share_of_national_herd_pct'] = df.year.map(FEEDLOT_SHARE_PCT)
-df.to_csv('feedlot_cattle_share.csv', index=False)
+df.to_csv(Path(__file__).resolve().parent / "feedlot_cattle_share.csv", index=False)
 print(df.to_string(index=False))
