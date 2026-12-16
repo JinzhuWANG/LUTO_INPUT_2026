@@ -55,7 +55,7 @@ datasets['DP_EXIT'] = (datasets.HSCW_KG / datasets.EXIT_LW_KG).round(4)
 for entry_dp in ENTRY_DP:
     datasets[f'R_AT_ENTRY_DP_{entry_dp}'] = ((datasets.HSCW_KG - entry_dp * datasets.ENTRY_LW_KG)
                                              / (datasets.EXIT_LW_KG - datasets.ENTRY_LW_KG)).round(3)
-datasets.round(2).to_csv(OUT / 'dressing_datasets.csv', index=False)
+datasets.round(2).to_csv(OUT / 'dressing_datasets.csv', index=False, lineterminator='\n')
 
 short_fed = datasets[datasets.MARKET == 'short-fed']
 export = datasets[datasets.MARKET == 'export / long-fed']
@@ -75,7 +75,7 @@ coefficients = pd.DataFrame(
     + [{'DOF_BAND': band, 'DRESSING': 'uniform 0.5 (PR / demand model LW_DW)', 'VALUE': 0.5,
         'UNIT': 'kg carcass weight per kg liveweight', 'SOURCE': 'reproduction switch: the value Xinhao_build uses'}
        for band in ('<100', '100-199', '200-299', '300+')])
-coefficients.to_csv(OUT / 'dressing_coefficients.csv', index=False)
+coefficients.to_csv(OUT / 'dressing_coefficients.csv', index=False, lineterminator='\n')
 print(datasets[['DATASET', 'DP_EXIT', 'R_AT_ENTRY_DP_0.51', 'R_AT_ENTRY_DP_0.525', 'R_AT_ENTRY_DP_0.54']].to_string(index=False))
 
 # Check against the build of 2026-12-16 (README, Rebuild): PASS / FAIL per item, exit code 1 on any FAIL

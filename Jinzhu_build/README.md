@@ -93,7 +93,14 @@ person's first download is their own reference; the sha256 values of the build o
 **Tested** (2026-12-16, a fresh clone into an empty folder and a fresh env from `environment.yml`):
 - Linux (WSL2, conda 26.7.3): env created in 22 s; downloads and script_1..7, run in parallel as above, in 129 s;
   40 PASS, 0 FAIL, no download WARN; `feedlot_gain_share.csv` sha256 bd639c5d...
-- Windows (conda 23.7.2, env with `--solver=libmamba`): result to follow.
+- Windows (Windows Server 2025, conda 23.7.2): env created with `--solver=libmamba` in 394 s (the classic solver of
+  conda below 23.10 stalled for over 10 min, see the conda note above); downloads in parallel in 72 s, script_1..7 one
+  after the other in 36 s; 40 PASS, 0 FAIL, no download WARN; `feedlot_gain_share.csv` sha256 bd639c5d... once its
+  CRLF line endings are made LF (the run came before the line-ending change below).
+- Versions on both: Python 3.12.16, requests 2.34.2, pandas 3.0.6, numpy 2.4.6, openpyxl 3.1.5, pillow 13.0.0,
+  matplotlib 3.11.2, poppler 26.12.0.
+- The outputs are byte-identical on Linux and Windows: the pandas CSVs are written with `lineterminator='\n'`, and the
+  four written by Python's `csv` module (script_1, the two digitisers) end their lines in `\r\n` on every system.
 
 **No data is committed**, raw or processed. `.gitignore` ignores every RAW data folder and `PROCESSED/` whole. git
 keeps only:

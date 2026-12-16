@@ -63,7 +63,7 @@ for basis, year_of in (('CY', lambda date: date.year), ('FY', lambda date: date.
         for item, value in row.items():
             records.append({'YEAR': year, 'BASIS': basis, 'ITEM': item, 'VALUE': round(value, 1), 'UNIT': units[item]})
 production = pd.DataFrame(records)
-production.to_csv(OUT / 'abs_beef_veal_production.csv', index=False)
+production.to_csv(OUT / 'abs_beef_veal_production.csv', index=False, lineterminator='\n')
 
 cy = production[(production.BASIS == 'CY') & (production.ITEM == 'beef and veal produced')]
 figure, axis = plt.subplots(figsize=(7, 3.5))

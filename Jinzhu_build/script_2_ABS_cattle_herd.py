@@ -34,7 +34,7 @@ herd = pd.DataFrame({
     'VALUE': [int(value) for value in herd_row[3:] if isinstance(value, (int, float))],
     'UNIT': 'head',
 })
-herd.to_csv(OUT / 'abs_beef_cattle_herd.csv', index=False)
+herd.to_csv(OUT / 'abs_beef_cattle_herd.csv', index=False, lineterminator='\n')
 
 figure, axis = plt.subplots(figsize=(7, 3.5))
 axis.plot(herd.YEAR, herd.VALUE / 1e6, marker='o', color='#4a6fa5')

@@ -164,11 +164,11 @@ def build(data, start, dressing_name):
 if __name__ == '__main__':
     data = inputs()
     history, g, facts = build(data, START, DRESSING)
-    history.to_csv(OUT / 'history_2010_2025.csv')
+    history.to_csv(OUT / 'history_2010_2025.csv', lineterminator='\n')
     mix_days = pd.DataFrame({'MIX_DAYS': history.mix_days, 'SURVEY_IMPLIED_DAYS': history.survey_implied_days,
                              'DIFFERENCE_DAYS': (history.mix_days - history.survey_implied_days).round(1), 'MIX_SOURCE': history.mix_source})
-    mix_days.to_csv(OUT / 'mix_days_vs_survey_days.csv')
-    g.drop(columns='on_feed_share_pct').to_csv(OUT / 'feedlot_gain_share.csv', index=False)
+    mix_days.to_csv(OUT / 'mix_days_vs_survey_days.csv', lineterminator='\n')
+    g.drop(columns='on_feed_share_pct').to_csv(OUT / 'feedlot_gain_share.csv', index=False, lineterminator='\n')
 
     # g at selected years for both settings of START and DRESSING
     options = []
@@ -179,7 +179,7 @@ if __name__ == '__main__':
                 options.append({'START': start, 'DRESSING': dressing_name, 'YEAR': row.YEAR, 'SCENARIO': row.SCENARIO,
                                 'on_feed_share_pct': row.on_feed_share_pct, 'g': row.VALUE})
     options = pd.DataFrame(options)
-    options.to_csv(OUT / 'options.csv', index=False)
+    options.to_csv(OUT / 'options.csv', index=False, lineterminator='\n')
 
     # Reproduction of the review's numbers (START '2025 observed', uniform 0.5)
     history_r, g_r, facts_r = build(data, '2025 observed', 'uniform 0.5 (PR / demand model LW_DW)')

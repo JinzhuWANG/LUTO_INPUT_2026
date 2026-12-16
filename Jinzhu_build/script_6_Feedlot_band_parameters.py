@@ -49,7 +49,7 @@ for band, days, entry, exit_, mortality, days_source, adg_source, mortality_sour
         {'DOF_BAND': band, 'PARAMETER': 'mortality', 'VALUE': mortality, 'UNIT': 'fraction of head over the feeding period', 'SOURCE': mortality_source},
     ]
 table = pd.DataFrame(rows)
-table.to_csv(OUT / 'feedlot_band_parameters.csv', index=False)
+table.to_csv(OUT / 'feedlot_band_parameters.csv', index=False, lineterminator='\n')
 print(table.pivot(index='DOF_BAND', columns='PARAMETER', values='VALUE').loc[['<100', '100-199', '200-299', '300+']].to_string())
 
 # Check against the build of 2026-12-16 (README, Rebuild): PASS / FAIL per item, exit code 1 on any FAIL
