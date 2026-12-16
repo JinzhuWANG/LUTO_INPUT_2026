@@ -11,6 +11,12 @@
 #                                                  (not imported, but xarray's .plot needs it)
 #   RAW/Landuse_1_AussieGRASS_pasture_growth.py    python standard library only
 #   script_LUMAP_1_pasture_productivity.py         numpy, pyproj, rioxarray, xarray, scipy, matplotlib
+#   Xinhao_build/RAW/*.py                          pandas, openpyxl (Cattle_system_coefficients, Feedlot_cattle_share,
+#                                                  Feedlot_rations); python standard library only (the two copy_ scripts)
+#   Xinhao_build/PROCESSED/Feedlot_coefficients/process_Feedlot_coefficients.py
+#                                                  numpy, pandas, statsmodels, matplotlib; openpyxl and pytables
+#                                                  (read_excel, read_hdf). Run with statsmodels 0.14.4; 0.15 fails
+#                                                  on the ETS forecast
 #
 # Create: conda env create -f environment.yml
 name: luto_input_2026
@@ -28,3 +34,6 @@ dependencies:
   - xarray=2026.7.0
   - affine=3.0.1
   - matplotlib=3.11.2
+  - statsmodels=0.14.4
+  - openpyxl=3.1.5
+  - pytables=3.11.1

@@ -1,0 +1,5 @@
+# Jinzhu_build: no data is committed. Every RAW data folder and PROCESSED/ are ignored whole.
+RAW/*/
+PROCESSED/
+__pycache__/
+*.py[cod]
