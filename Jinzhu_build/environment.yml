@@ -1,0 +1,18 @@
+# The libraries Jinzhu_build's scripts use, at the versions the rebuild was tested with (2026-12-16).
+# poppler gives `pdftotext` (read by PROCESSED/MLA_ALFA_feedlot_survey), on Linux and on Windows alike.
+#   conda env create -f Jinzhu_build/environment.yml
+#   conda activate jinzhu_build
+#   python Jinzhu_build/run_all.py
+name: jinzhu_build
+channels:          # conda-forge only; nodefaults keeps the defaults channel out
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12.16
+  - requests=2.34.2
+  - numpy=2.4.6
+  - pandas=3.0.6
+  - openpyxl=3.1.5
+  - pillow=13.0.0
+  - matplotlib=3.11.2
+  - poppler=26.12.0
