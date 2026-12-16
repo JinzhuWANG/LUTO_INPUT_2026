@@ -24,14 +24,21 @@ Values transcribed from Wiedemann et al. (2017), Animal Production Science 57, 1
 - SUBSYSTEM_SHARE: p.1155, 'GHG emissions - feedlot gate-to-gate': 48 % from livestock enteric methane and 23 % from
   manure emission sources.
 
-ASSUMED, marked where used:
-- The 200-299 d band takes the ration, intake and emissions of the long-fed class (346 d), the only class above 200 d.
-- The as-fed shares of Table 5 are applied to the dry matter intake of Table 1. The paper does not report the ration
-  moisture, so the as-fed tonnage of each ingredient is not recovered.
-- FEED_COMMODITY maps each ingredient to a LUTO commodity grown for feed, at the fraction given. By-products (meals,
-  cottonseed, hulls, molasses) and supplements count 0. Silage counts as hay by its dry
-  matter, 0.325 t per t, the 32.5% dry matter (as fed) of maize silage in Feedipedia (INRAE, CIRAD, AFZ and FAO,
-  https://www.feedipedia.org/node/12871).
+Table 5 is as fed and Table 1 is dry matter, so the ration is put on one basis with the dry matter of each ingredient.
+DRY_MATTER is the 'Dry matter, % as fed' average of the Feedipedia tables (INRAE, CIRAD, AFZ and FAO,
+https://www.feedipedia.org, read 2026-12-16, node numbers below). Hay, straw and silage take the mean of the crops that
+the footnotes of Table 5 list and Feedipedia tabulates. The ration dry matter of a class is the share-weighted mean of
+its ingredients, and the as-fed intake is DMI divided by it. Oil and the supplements take the ration dry matter of the
+other ingredients, because Feedipedia has no table for them; they are 0.2-6.6 % of a ration.
+
+FEED_COMMODITY gives each ingredient the LUTO commodity grown for it, in t of the commodity per t of the ingredient as
+fed. Grains count in full. Straw and silage count as hay by their dry matter relative to hay. Oil counts as winter
+oilseeds at 1 / 0.45, the FAOSTAT technical conversion factor for rapeseed oil that the food demand model uses
+(Feed_rations_AUS.xlsx, Composition, CF). By-products of crops grown for another product (canola meal, cottonseed meal,
+whole cottonseed, cotton hulls, molasses) and the supplements count 0.
+
+ASSUMED, marked where used: the 200-299 d band takes the ration, intake and emissions of the long-fed class (346 d), the
+only class above 200 d.
 """
 from pathlib import Path
 
@@ -67,15 +74,59 @@ RATION_PER_T = {
     'wet supplement':         (51.2, 58.7, 0.0),
 }
 DMI = {'short': 9.0, 'mid': 10.7, 'long': 10.1}                  # Table 1 p.1151, kg DM per head per day
+
+# Feedipedia, Dry matter, % as fed (average). Node of each table in brackets.
+FEEDIPEDIA_DM = {
+    'barley grain': 87.1,                       # Barley grain (11/227)
+    'maize grain': 87.2,                        # Maize grain, Asia and Australasia (11665)
+    'sorghum grain': 87.4,                      # Sorghum grain (all types) (11655)
+    'wheat grain': 87.0,                        # Wheat grain (12754)
+    'rapeseed meal, solvent': 89.0,             # Rapeseed meal, 00 type, oil < 5% as fed, solvent extraction (12503)
+    'rapeseed meal, mechanical': 92.0,          # Rapeseed meal, 00 type, oil > 5% as fed, mechanical extraction (12502)
+    'cottonseed meal, dehulled solvent': 90.9,  # Cottonseed meal (550), four tables by process
+    'cottonseed meal, dehulled mechanical': 92.2,
+    'cottonseed meal, not dehulled mechanical': 92.9,
+    'cottonseed meal, not dehulled solvent': 90.2,
+    'cotton seeds, whole': 92.3,                # Cotton seeds, whole (12024)
+    'cottonseed hulls': 90.6,                   # Cottonseed hulls (743)
+    'alfalfa hay': 89.4,                        # Alfalfa hay (275)
+    'sorghum hay': 90.0,                        # Sorghum hay (12615)
+    'maize stover, dry': 92.8,                  # Maize stover, dry (12874)
+    'wheat straw': 91.0,                        # Wheat straw (12758)
+    'triticale straw': 92.5,                    # Triticale straw (16332)
+    'sorghum straw': 93.0,                      # Sorghum straw (12618)
+    'maize silage, DM 30-35%': 32.5,            # Maize silage, dry matter 30-35% (12871), the class with most samples
+    'sorghum silage': 28.4,                     # Sorghum, aerial part, silage (12620)
+    'oat silage': 30.5,                         # Oat silage (500)
+    'sugarcane molasses': 73.0,                 # Sugarcane molasses (561)
+}
+# Table 5 footnotes: hay is lucerne, sorghum and wheat hay; straw is corn, wheat, triticale and sorghum straw; silage
+# is corn, sorghum, oaten and wheat silage. Feedipedia has no dry matter for wheat hay or wheat silage.
+DRY_MATTER = {
+    'barley': ['barley grain'], 'maize': ['maize grain'], 'sorghum': ['sorghum grain'], 'wheat': ['wheat grain'],
+    'canola meal': ['rapeseed meal, solvent', 'rapeseed meal, mechanical'],
+    'cottonseed meal': ['cottonseed meal, dehulled solvent', 'cottonseed meal, dehulled mechanical',
+                        'cottonseed meal, not dehulled mechanical', 'cottonseed meal, not dehulled solvent'],
+    'white fluffy cottonseed': ['cotton seeds, whole'], 'cotton hulls': ['cottonseed hulls'],
+    'hay': ['alfalfa hay', 'sorghum hay'],
+    'straw': ['maize stover, dry', 'wheat straw', 'triticale straw', 'sorghum straw'],
+    'silage': ['maize silage, DM 30-35%', 'sorghum silage', 'oat silage'],
+    'molasses': ['sugarcane molasses'],
+}
+DRY_MATTER = {k: float(np.mean([FEEDIPEDIA_DM[x] for x in v])) / 100 for k, v in DRY_MATTER.items()}
+# oil, dry supplement and wet supplement: the ration dry matter of the other ingredients (no Feedipedia table)
 GHG_PER_KG_LWG = {'short': 4.6, 'mid': 5.2, 'long': 9.5}         # Table 9 p.1155, kg CO2-e per kg LWG
 SUBSYSTEM_SHARE = {'Enteric fermentation (CH4)': 0.48, 'Manure (CH4 and N2O)': 0.23}   # p.1155 text
 
-# ingredient -> (LUTO commodity, t of the commodity per t of the ingredient); ASSUMED, see the docstring
+# ingredient -> (LUTO commodity, t of the commodity per t of the ingredient as fed); see the docstring. The oil factor
+# is set in main() from the CF of the food demand model.
 FEED_COMMODITY = {
     'barley': ('winter cereals', 1.0), 'wheat': ('winter cereals', 1.0),
     'maize': ('summer cereals', 1.0), 'sorghum': ('summer cereals', 1.0),
-    'oil': ('winter oilseeds', 1.0),
-    'hay': ('hay', 1.0), 'straw': ('hay', 1.0), 'silage': ('hay', 0.325),
+    'oil': ('winter oilseeds', None),
+    'hay': ('hay', 1.0),
+    'straw': ('hay', DRY_MATTER['straw'] / DRY_MATTER['hay']),
+    'silage': ('hay', DRY_MATTER['silage'] / DRY_MATTER['hay']),
 }
 FEED_SETTINGS = [('BAU', 2050), ('BAU', 2100), ('High', 2050), ('High', 2100)]
 # LUTO commodities that can carry feed demand (summer legumes and summer oilseeds are imported for feed in the demand
@@ -110,19 +161,27 @@ def main():
     lwg = band['liveweight daily gain'] * (1 - band['mortality'])            # kg LW per head per day
     carcass = lwg * dressing                                                 # kg carcass weight per head per day
 
-    # feed per head per day by band and commodity (kg), then per tonne of carcass gain
+    composition = pd.read_excel(FEED_XLSX, sheet_name='Composition').rename(columns=str.strip)
+    oil_cf = float(composition.set_index(composition.columns[0]).loc['Winter oilseed oil', 'CF'])
+    feed_commodity = {k: (c, 1 / oil_cf if f is None else f) for k, (c, f) in FEED_COMMODITY.items()}
+
+    # ration on one basis: dry matter of each class, as-fed intake = DMI / ration dry matter
     ration = pd.DataFrame(RATION_PER_T, index=['short', 'mid', 'long']).T
     for cls in ration:
         check(f'Table 5 {cls}-fed ration sums to 1000 kg', ration[cls].sum(), 1000.0, 0.05)
-    per_head = pd.DataFrame(0.0, index=BANDS, columns=sorted({c for c, _ in FEED_COMMODITY.values()}))
-    for ingredient, (commodity, fraction) in FEED_COMMODITY.items():
+    with_dm = list(DRY_MATTER)
+    ration_dm = (ration.loc[with_dm].mul(pd.Series(DRY_MATTER), axis=0).sum() / ration.loc[with_dm].sum())
+    as_fed_intake = pd.Series(DMI) / ration_dm                              # kg as fed per head per day
+
+    # feed per head per day by band and commodity (kg), then per tonne of carcass gain
+    per_head = pd.DataFrame(0.0, index=BANDS, columns=sorted({c for c, _ in feed_commodity.values()}))
+    for ingredient, (commodity, fraction) in feed_commodity.items():
         for b in BANDS:
             cls = CLASS_OF_BAND[b]
-            per_head.loc[b, commodity] += ration.loc[ingredient, cls] / 1000 * DMI[cls] * fraction
+            per_head.loc[b, commodity] += ration.loc[ingredient, cls] / 1000 * as_fed_intake[cls] * fraction
     ration_per_t_gain = (stock @ per_head).div(stock @ carcass, axis=0)       # t feed per t carcass gain, by year
 
     # demand model beef feed per tonne of dressed weight (au.food.demand Feed_module)
-    composition = pd.read_excel(FEED_XLSX, sheet_name='Composition').rename(columns=str.strip)
     livestock = list(composition.columns[composition.columns.get_loc('Eggs'):composition.columns.get_loc('SoyMilk') + 1])
     composition[livestock] = composition[livestock].div(composition['CF'], axis=0)
     by_group = composition.groupby('SPREAD')[livestock].sum(min_count=0)
@@ -166,6 +225,9 @@ def main():
                            | {'ghg_kg_per_kg_carcass_gain': ghg_per_kg_carcass}).loc[[2010, 2025, 2026, 2050]]
     summary.round(4).to_csv(OUT / 'summary.csv', lineterminator='\n')
     print(summary.round(4).to_string())
+    print('ingredient dry matter (fraction of as fed):', {k: round(v, 4) for k, v in DRY_MATTER.items()})
+    print('ration dry matter by class:', ration_dm.round(4).to_dict(), 'as-fed intake kg/head/day:',
+          as_fed_intake.round(3).to_dict(), 'oil CF:', oil_cf)
     print('demand model beef feed, t per t dressed weight (BAU / High):')
     print(pd.DataFrame({'BAU': demand_bau, 'High': demand_high}).round(4).to_string())
 
@@ -178,8 +240,10 @@ def main():
     # expected values of the build of 2026-12-16
     check('ghg kg CO2e per kg carcass gain, 2010', float(ghg_per_kg_carcass[2010]), 9.4632, 0.0005)
     check('ghg kg CO2e per kg carcass gain, 2026 on', float(ghg_per_kg_carcass[2050]), 9.7579, 0.0005)
-    check('ration winter cereals t per t carcass gain, 2010', float(ration_per_t_gain.loc[2010, 'winter cereals']), 3.9068, 0.0005)
-    check('ration summer cereals t per t carcass gain, 2026 on', float(ration_per_t_gain.loc[2050, 'summer cereals']), 2.7616, 0.0005)
+    check('ration winter cereals t per t carcass gain, 2010', float(ration_per_t_gain.loc[2010, 'winter cereals']), 4.9051, 0.0005)
+    check('ration summer cereals t per t carcass gain, 2026 on', float(ration_per_t_gain.loc[2050, 'summer cereals']), 3.4239, 0.0005)
+    check('short-fed ration dry matter (fraction of as fed)', float(ration_dm['short']), 0.8067, 0.00005)
+    check('oil CF of the food demand model', oil_cf, 0.45, 1e-12)
     check('demand model beef feed, winter cereals, BAU t per t', float(demand_bau['winter cereals']), 0.9697, 0.0005)
     for year in (2026, 2100):
         check(f'emissions constant after 2025 ({year} = 2026)', float(ghg_per_kg_carcass[year] - ghg_per_kg_carcass[2026]), 0.0, 1e-12)
