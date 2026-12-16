@@ -10,8 +10,12 @@ beef itself, (g(t) - g_base) / (1 - g_base). Built 2026-12-16 for the review of 
 | Output | Goes under | LUTO input |
 |---|---|---|
 | `PROCESSED/Feedlot_gain_share/feedlot_gain_share.csv` | **Layer 5. Tables that are not spatial** | new table for the feedlot module (ITEM 'beef meat'); replaces the feedlot cattle share series of Xinhao_build |
+| `PROCESSED/Feedlot_feed_and_GHG/feedlot_feed_ghg.csv` | **Layer 5. Tables that are not spatial** | new table for the feedlot module: extra crop feed and feedlot-stage emissions per tonne of feedlot carcass gain (step 8) |
 
 Columns: YEAR (2010-2100), SCENARIO (Low, Medium, High), ITEM ('beef meat'), VALUE (g, a fraction), UNIT.
+
+Columns of `feedlot_feed_ghg.csv`: FEED_EFFICIENCY (BAU, High), CONVERGENCE (2050, 2100), YEAR (2010-2100), TYPE
+(feed, ghg), ITEM (a LUTO commodity, or 'Enteric fermentation (CH4)' and 'Manure (CH4 and N2O)'), VALUE, UNIT.
 
 ## Rebuild
 
@@ -28,6 +32,7 @@ python RAW/ABS_livestock_products_Sep2026.py
 python RAW/DOF_turnoff_charts.py
 python RAW/Feedlot_performance_papers.py
 python RAW/Dressing_coefficients.py
+python RAW/FoodDemand_feed_rations.py /path/to/au.food.demand   # private: copied from a local clone, not downloaded
 
 python script_1_MLA_ALFA_feedlot_survey.py   # processing: script_1..6 are independent (each needs only its own download)
 python script_2_ABS_cattle_herd.py
@@ -35,7 +40,8 @@ python script_3_ABS_livestock_products.py
 python script_4_DOF_turnoff_charts.py
 python script_5_Dressing_coefficients.py
 python script_6_Feedlot_band_parameters.py
-python script_7_Feedlot_gain_share.py        # reads the outputs of script_1..6: run it last
+python script_7_Feedlot_gain_share.py        # reads the outputs of script_1..6
+python script_8_Feedlot_feed_and_GHG.py      # reads the outputs of script_5..7 and the food demand feed rations: run it last
 ```
 
 To save time, run the six downloads at once, start each script_1..6 as soon as its own download is done, and run
@@ -50,8 +56,9 @@ script_7 once all six have passed. Each script needs only these files:
 | script_5 | nothing downloaded (the values are written out in the script; the PDFs in `RAW/Dressing_coefficients/` are its sources) |
 | script_6 | nothing downloaded (the values are written out in the script; the papers in `RAW/Feedlot_performance_papers/` are its sources) |
 | script_7 | `PROCESSED/` of script_1..6 |
+| script_8 | `PROCESSED/` of script_5..7, and `RAW/FoodDemand_feed_rations/` |
 
-The whole run takes about 3 minutes one after the other (2026-12-16, on a fast connection; most of it is the 80 PDFs
+The whole run of steps 1-7 takes about 3 minutes one after the other (2026-12-16, on a fast connection; most of it is the 80 PDFs
 of RAW/MLA_ALFA_feedlot_survey.py), less when run as below.
 
 **If creating the env is slow** (it can sit at "Collecting package metadata" for many minutes): check
@@ -82,6 +89,11 @@ stated tolerance. It prints PASS or FAIL per item and exits with code 1 on any F
 | script_7 | g 2030 Low / Medium / High | 0.2202 / 0.2485 / 0.2585 | 0.0005 |
 | script_7 | g 2050 Low / Medium / High | 0.2202 / 0.2842 / 0.4116 | 0.0005 |
 | script_7 | feedlot_gain_share.csv: 273 rows, years 2010-2100 per scenario, VALUE in [0, 1] | yes | |
+| script_8 | Table 5 rations of the three classes sum to 1,000 kg | yes | 0.05 |
+| script_8 | feedlot-stage GHG, kg CO2-e per kg carcass gain, 2010 / 2026 on | 9.4632 / 9.7579 | 0.0005 |
+| script_8 | ration, t per t carcass gain, winter cereals 2010 / summer cereals 2026 on | 3.9068 / 2.7616 | 0.0005 |
+| script_8 | demand model beef feed, winter cereals, BAU (t per t dressed weight) | 0.9697 | 0.0005 |
+| script_8 | feedlot_feed_ghg.csv: 2,912 rows (4 feed settings x 91 years x 8 items) | 2,912 | 0 |
 
 **Download records.** Each download script writes `RAW/<Dataset>/sha256sums.tsv` on its first run (key, URL, file,
 role, size, sha256, access time). A later run checks every **data** file (PDF, xlsx, image) against it and prints
@@ -125,6 +137,8 @@ than the repository's top-level `.gitignore`, which commits tabular PROCESSED ou
 | `Feedlot_performance_papers` / `script_6_Feedlot_band_parameters.py` | days on feed, daily gain, mortality per band (Wiedemann et al. 2017 Table 1; Herd et al. 2011 Table 1) | steps 3-4 |
 | `Dressing_coefficients` | carcass gain per kg liveweight gain (MLA B.FLT.1022, B.FLT.4017, B.FLT.4020, P.PSH.1353, Herd 2011, MRC M.112, M.112B, DAQ.065; entry dressing from Primefact 340 via FutureBeef) | step 4 |
 | `script_7_Feedlot_gain_share.py` | steps 1-7 and the output table | output |
+| `FoodDemand_feed_rations` | feed conversion ratio and feed split of beef in the food demand model (au.food.demand `Feed_module/Feed_rations_AUS.xlsx`, **private**, copied and checked by sha256) | step 8 |
+| `script_8_Feedlot_feed_and_GHG.py` | step 8: rations (Wiedemann et al. 2017 Table 5 and Table 1) and emissions (Table 9 and p.1155) per tonne of feedlot carcass gain | output |
 
 ## Method
 
@@ -368,6 +382,33 @@ Wiedemann et al. 2017 is closed access: its values are transcribed here from a c
 The settings `START` and `DRESSING` are at the top of the script. The defaults, '2023-2025 mean' and
 'per band 0.55/0.62', are final.
 
+### `script_8_Feedlot_feed_and_GHG.py`: Feed and emissions per tonne of feedlot carcass gain
+
+LUTO moves (g(t) - g_base) / (1 - g_base) of beef meat demand off the land. That beef is feedlot carcass gain, and
+step 8 gives, for each tonne of it, the extra crop feed and the feedlot-stage emissions.
+
+- **Ration.** Each ingredient of Wiedemann et al. (2017) Table 5 (kg per tonne of ration, as-fed) times the dry matter
+  intake of Table 1 (9.0, 10.7 and 10.1 kg per head per day) gives kg per head per day for each class. The bands take
+  the class of their days on feed, short-fed for <100 d, mid-fed for 100-199 d and long-fed for 200 d and over.
+  Grains, oil, hay and straw count in full as the LUTO commodity grown for feed, silage counts as hay at 0.325 t per t,
+  and by-products and supplements count 0.
+- **Per tonne of carcass gain.** The feed per head per day and the carcass gain per head per day of step 4 are each
+  weighted by the stock share of the band, and the first is divided by the second. Years from 2026 use the 2022-2025
+  mean stock share, as step 7 uses the 2022-2025 mean gain rate.
+- **Extra feed.** The beef feed per tonne of dressed weight that the food demand model already counts (feed split x
+  FCR x Crop_fraction / LW_DW of Beef in `Feed_rations_AUS.xlsx`) is taken off the ration, on the demand model's path
+  from FCR_BAU in 2010 to FCR_High in the CONVERGENCE year under FEED_EFFICIENCY High. A negative value (cotton,
+  winter legumes) is beef feed of the demand model that feedlot cattle do not eat.
+- **Emissions.** Table 9 gives 4.6, 5.2 and 9.5 kg CO2-e per kg liveweight gain for the three classes, excluding land
+  use change. The gain-weighted value per kg of carcass gain is split by the subsystem shares on p.1155, 48 % enteric
+  methane and 23 % manure. Ration production (26 %) is left out because LUTO counts it on the crop land that grows the
+  extra feed, and feedlot operations (3 %) are left out as for the other off-land commodities.
+
+| File | Content |
+|---|---|
+| `feedlot_feed_ghg.csv` | **the LUTO table**: extra feed per commodity and the two emission sources, per tonne of feedlot carcass gain |
+| `summary.csv` | ration per tonne of carcass gain and emissions per kg of carcass gain in 2010, 2025, 2026 and 2050 |
+
 ## Assumptions and open points
 
 - 2010-2013 mix: moved to match the survey's days (no published mix before Sep 2014).
@@ -381,10 +422,13 @@ The settings `START` and `DRESSING` are at the top of the script. The defaults, 
   effect is about 0.7 %; it is not corrected here.
 - Wiedemann et al. 2017 (Table 1) is closed access: its values are transcribed with the citation, and only its
   Crossref record is downloaded.
-- Not in scope yet (TODO):
-  - feed per tonne of feedlot gain, and feedlot GHG per tonne (step 7), each to be added as its own PROCESSED folder;
-  - a converter to the layout of Xinhao_build's `feedlot_coefficients.csv` (off-land share for BASE_YEAR 2010 and
-    2021, feed and emissions). It follows with step 7, because those columns need it.
-- LUTO side: luto-2.0's feedlot module (pull request 255) reads `feedlot_coefficients.csv`. Reading this g(t) table
-  instead needs a change in its `data.py`, where (g(t) - g_base) / (1 - g_base) would be computed for the run's base
-  year. That change is not part of this build.
+- Step 8 assumptions:
+  - the 200-299 d band takes the ration, intake and emissions of the long-fed class, the only class above 200 d;
+  - the as-fed shares of Table 5 are applied to the dry matter intake of Table 1, because the paper does not report
+    the ration moisture;
+  - silage counts as hay at 0.325 t per t, the value of the Paper 3 parameter file, for which no external source was
+    found.
+- The food demand feed rations come from the private au.food.demand repository. They are copied from a local clone and
+  checked by sha256, not downloaded.
+- LUTO side: luto-2.0's feedlot module (pull request 255) reads `feedlot_gain_share.csv` and `feedlot_feed_ghg.csv`
+  and computes (g(t) - g_base) / (1 - g_base) for the run's base year.
