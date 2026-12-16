@@ -1,0 +1,20 @@
+# Jinzhu_build: no data is committed, raw or processed. Every file is rebuilt by the scripts in order (README.md, Run).
+# RAW/: only the download scripts, the READMEs and the download records (sha256sums.tsv: key, URL, file, size,
+# sha256, access time); the downloads are fetched again by RAW/<Dataset>/download_<Dataset>.py.
+RAW/**
+!RAW/**/
+!RAW/**/*.py
+!RAW/**/*.md
+!RAW/**/sha256sums.tsv
+
+# PROCESSED/: only the process scripts and the READMEs; every output (.csv, .txt, .tsv, .png) is rebuilt by them.
+# header_fixes.tsv is an INPUT of process_MLA_ALFA_feedlot_survey.py (the one misprinted header, written by hand),
+# so it is kept.
+PROCESSED/**
+!PROCESSED/**/
+!PROCESSED/**/*.py
+!PROCESSED/**/*.md
+!PROCESSED/MLA_ALFA_feedlot_survey/header_fixes.tsv
+
+__pycache__/
+*.py[cod]

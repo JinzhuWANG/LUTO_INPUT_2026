@@ -1,0 +1,3 @@
+key	url	file	role	size_bytes	sha256	accessed
+Herd et al. 2011, AFBM Journal 8(1) 73-76, Table 1 p.75 (Angus, 251 days on feed)	https://ageconsearch.umn.edu/record/120913/files/Herd_08.pdf	Herd_08.pdf	data	166799	c90b039f25b755f720f94f2dee2d37b386f105f42138491146b99ea8c8341838	2026-12-16 15:49:12 +1100
+Wiedemann et al. 2017, Animal Production Science 57:1149-1162, doi:10.1071/AN15454 (Crossref record only; paper closed access)	https://api.crossref.org/works/10.1071/AN15454	crossref_AN15454.json	context	16027	b2ce33eb12d3045bd62247fd75dcb36d995f4e87fce965b05920a08e66277855	2026-12-16 15:49:12 +1100

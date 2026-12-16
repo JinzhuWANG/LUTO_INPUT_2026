@@ -1,0 +1,4 @@
+# Column headers that are misprinted in a source PDF. The value is re-assigned to corrected_quarter (or dropped when DROP) and logged.
+filename	field	printed_quarter	corrected_quarter	reason
+mla_lot-feeding-brief_august-2017.pdf	cof	2016-Q4	2016-Q2	Table 1 on-feed year-ago column printed Dec-16 but value 910,967 is Jun-16 (Tables 2-3 of the same brief use Jun-16); capacity column 1,240,389 is the real Dec-16 value
+mla_lot-feeding-brief_august-2017.pdf	util	2016-Q4	DROP	year-ago utilisation 73% = 910,967 / 1,240,389 mixes Jun-16 on-feed with Dec-16 capacity
