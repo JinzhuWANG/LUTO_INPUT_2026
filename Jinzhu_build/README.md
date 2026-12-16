@@ -390,8 +390,10 @@ step 8 gives, for each tonne of it, the extra crop feed and the feedlot-stage em
 - **Ration.** Each ingredient of Wiedemann et al. (2017) Table 5 (kg per tonne of ration, as-fed) times the dry matter
   intake of Table 1 (9.0, 10.7 and 10.1 kg per head per day) gives kg per head per day for each class. The bands take
   the class of their days on feed, short-fed for <100 d, mid-fed for 100-199 d and long-fed for 200 d and over.
-  Grains, oil, hay and straw count in full as the LUTO commodity grown for feed, silage counts as hay at 0.325 t per t,
-  and by-products and supplements count 0.
+  Grains, oil, hay and straw count in full as the LUTO commodity grown for feed, silage counts as hay by its dry matter,
+  0.325 t per t, the 32.5% dry matter (as fed) of maize silage in
+  [Feedipedia](https://www.feedipedia.org/node/12871) (INRAE, CIRAD, AFZ and FAO), and by-products and supplements
+  count 0.
 - **Per tonne of carcass gain.** The feed per head per day and the carcass gain per head per day of step 4 are each
   weighted by the stock share of the band, and the first is divided by the second. Years from 2026 use the 2022-2025
   mean stock share, as step 7 uses the 2022-2025 mean gain rate.
@@ -425,9 +427,7 @@ step 8 gives, for each tonne of it, the extra crop feed and the feedlot-stage em
 - Step 8 assumptions:
   - the 200-299 d band takes the ration, intake and emissions of the long-fed class, the only class above 200 d;
   - the as-fed shares of Table 5 are applied to the dry matter intake of Table 1, because the paper does not report
-    the ration moisture;
-  - silage counts as hay at 0.325 t per t, the value of the Paper 3 parameter file, for which no external source was
-    found.
+    the ration moisture.
 - The food demand feed rations come from the private au.food.demand repository. They are copied from a local clone and
   checked by sha256, not downloaded.
 - LUTO side: luto-2.0's feedlot module (pull request 255) reads `feedlot_gain_share.csv` and `feedlot_feed_ghg.csv`

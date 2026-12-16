@@ -29,8 +29,9 @@ ASSUMED, marked where used:
 - The as-fed shares of Table 5 are applied to the dry matter intake of Table 1. The paper does not report the ration
   moisture, so the as-fed tonnage of each ingredient is not recovered.
 - FEED_COMMODITY maps each ingredient to a LUTO commodity grown for feed, at the fraction given. By-products (meals,
-  cottonseed, hulls, molasses) and supplements count 0. Silage counts as hay at 0.325 t per t, as in the Paper 3
-  parameter file (no external source found).
+  cottonseed, hulls, molasses) and supplements count 0. Silage counts as hay by its dry
+  matter, 0.325 t per t, the 32.5% dry matter (as fed) of maize silage in Feedipedia (INRAE, CIRAD, AFZ and FAO,
+  https://www.feedipedia.org/node/12871).
 """
 from pathlib import Path
 
