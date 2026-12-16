@@ -91,7 +91,9 @@ stated tolerance. It prints PASS or FAIL per item and exits with code 1 on any F
 | script_7 | feedlot_gain_share.csv: 273 rows, years 2010-2100 per scenario, VALUE in [0, 1] | yes | |
 | script_8 | Table 5 rations of the three classes sum to 1,000 kg | yes | 0.05 |
 | script_8 | feedlot-stage GHG, kg CO2-e per kg carcass gain, 2010 / 2026 on | 9.4632 / 9.7579 | 0.0005 |
-| script_8 | ration, t per t carcass gain, winter cereals 2010 / summer cereals 2026 on | 3.9068 / 2.7616 | 0.0005 |
+| script_8 | ration, t per t carcass gain, winter cereals 2010 / summer cereals 2026 on | 4.9051 / 3.4239 | 0.0005 |
+| script_8 | short-fed ration dry matter, fraction of as fed | 0.8067 | 0.00005 |
+| script_8 | oil conversion factor read from the food demand model | 0.45 | 0 |
 | script_8 | demand model beef feed, winter cereals, BAU (t per t dressed weight) | 0.9697 | 0.0005 |
 | script_8 | feedlot_feed_ghg.csv: 2,912 rows (4 feed settings x 91 years x 8 items) | 2,912 | 0 |
 
@@ -387,13 +389,21 @@ The settings `START` and `DRESSING` are at the top of the script. The defaults, 
 LUTO moves (g(t) - g_base) / (1 - g_base) of beef meat demand off the land. That beef is feedlot carcass gain, and
 step 8 gives, for each tonne of it, the extra crop feed and the feedlot-stage emissions.
 
-- **Ration.** Each ingredient of Wiedemann et al. (2017) Table 5 (kg per tonne of ration, as-fed) times the dry matter
-  intake of Table 1 (9.0, 10.7 and 10.1 kg per head per day) gives kg per head per day for each class. The bands take
-  the class of their days on feed, short-fed for <100 d, mid-fed for 100-199 d and long-fed for 200 d and over.
-  Grains, oil, hay and straw count in full as the LUTO commodity grown for feed, silage counts as hay by its dry matter,
-  0.325 t per t, the 32.5% dry matter (as fed) of maize silage in
-  [Feedipedia](https://www.feedipedia.org/node/12871) (INRAE, CIRAD, AFZ and FAO), and by-products and supplements
-  count 0.
+- **Ration.** Wiedemann et al. (2017) Table 5 gives kg of each ingredient per tonne of ration as fed, and Table 1 gives
+  the dry matter intake (9.0, 10.7 and 10.1 kg per head per day). The two are put on one basis with the dry matter of
+  each ingredient, the 'Dry matter, % as fed' average of the
+  [Feedipedia](https://www.feedipedia.org) tables (INRAE, CIRAD, AFZ and FAO, read 2026-12-16; the table of each
+  value is named in the script). Hay, straw and silage take the mean of the crops listed in the footnotes of Table 5
+  that Feedipedia tabulates (hay 89.70 %, straw 92.33 %, silage 30.47 %). The ration dry matter of each class is the
+  share-weighted mean of its ingredients (80.67 %, 82.29 % and 74.91 %), and the as-fed intake is the dry matter
+  intake divided by it (11.16, 13.00 and 13.48 kg per head per day). Oil and the supplements, 0.2-6.6 % of a ration,
+  take the ration dry matter of the other ingredients because Feedipedia has no table for them. The bands take the
+  class of their days on feed, short-fed for <100 d, mid-fed for 100-199 d and long-fed for 200 d and over.
+- **LUTO commodities.** Grains count in full as winter or summer cereals. Hay counts in full as hay, and straw and
+  silage count as hay by their dry matter relative to hay (1.0293 and 0.3397 t per t). Oil counts as winter oilseeds
+  at 1 / 0.45 t per t, the FAOSTAT technical conversion factor for rapeseed oil that the food demand model uses (CF of
+  `Feed_rations_AUS.xlsx`). By-products of crops grown for another product (canola meal, cottonseed meal, whole
+  cottonseed, cotton hulls, molasses) and the supplements count 0.
 - **Per tonne of carcass gain.** The feed per head per day and the carcass gain per head per day of step 4 are each
   weighted by the stock share of the band, and the first is divided by the second. Years from 2026 use the 2022-2025
   mean stock share, as step 7 uses the 2022-2025 mean gain rate.
@@ -424,10 +434,8 @@ step 8 gives, for each tonne of it, the extra crop feed and the feedlot-stage em
   effect is about 0.7 %; it is not corrected here.
 - Wiedemann et al. 2017 (Table 1) is closed access: its values are transcribed with the citation, and only its
   Crossref record is downloaded.
-- Step 8 assumptions:
-  - the 200-299 d band takes the ration, intake and emissions of the long-fed class, the only class above 200 d;
-  - the as-fed shares of Table 5 are applied to the dry matter intake of Table 1, because the paper does not report
-    the ration moisture.
+- Step 8: the 200-299 d band takes the ration, intake and emissions of the long-fed class, the only class above
+  200 d.
 - The food demand feed rations come from the private au.food.demand repository. They are copied from a local clone and
   checked by sha256, not downloaded.
 - LUTO side: luto-2.0's feedlot module (pull request 255) reads `feedlot_gain_share.csv` and `feedlot_feed_ghg.csv`
