@@ -4,8 +4,9 @@
 #   conda activate jinzhu_build
 #   python Jinzhu_build/run_all.py
 name: jinzhu_build
-channels:
+channels:          # conda-forge only; nodefaults keeps the defaults channel out
   - conda-forge
+  - nodefaults
 dependencies:
   - python=3.12.16
   - requests=2.34.2

@@ -1,12 +1,20 @@
-"""Download the MLA Lot Feeding Briefs and the ALFA/MLA feedlot survey media releases (national cattle on feed,
-quarterly turnoff, capacity), 2007-Q3 to 2026-Q3. Download only; the parsing is PROCESSED/MLA_ALFA_feedlot_survey/.
+"""Download the MLA Lot Feeding Briefs and the ALFA/MLA feedlot survey media releases: the quarterly national
+survey of accredited feedlots (cattle on feed at quarter end, quarterly turnoff, capacity and utilisation).
+script_1_MLA_ALFA_feedlot_survey.py parses them.
 
-    python download_MLA_ALFA_feedlot_survey.py
+    python RAW/MLA_ALFA_feedlot_survey.py
+
+80 PDFs, survey quarters 2007-Q3 to 2026-Q3: one per quarter where the latest release covers the earlier ones, and
+both briefs of 2024-Q4, which MLA posted twice under the same name.
+Publishers: Meat & Livestock Australia (Lot Feeding Brief, mla.com.au) and the Australian Lot Feeders' Association
+(survey media releases, feedlots.com.au). Four older ALFA releases were found only as Beef Central copies
+(beefcentral.com); their URLs say so.
+Licence: copyright MLA / ALFA; publicly downloadable; not committed (Rule 2).
 
 SOURCES: key = publisher, document and the survey quarter it reports (its latest quarter); value = the PDF's URL.
-Older ALFA releases are hosted on feedlots.com.au; four were found only as Beef Central copies (their URLs say so).
-Each file is saved next to this script under the name `file_name(url)` gives, and sha256sums.tsv records the key,
-URL, file, size, sha256 and access time of every download.
+Each file is saved in RAW/MLA_ALFA_feedlot_survey/ under the name `file_name(url)` gives;
+RAW/MLA_ALFA_feedlot_survey/sha256sums.tsv records the first download (see check_record below).
+The one misprinted column header found in these PDFs is corrected in script_1 (HEADER_FIXES).
 """
 import hashlib
 import time
@@ -111,8 +119,8 @@ def file_name(url):
     return name
 
 
-HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
-                         'Chrome/124.0 Safari/537.36'}   # Beef Central and MLA refuse the requests default
+HEADERS = {'User-Agent': 'Mozilla/5.0'}   # Beef Central and MLA refuse the requests default; AgEcon Search answers a
+                                          # full browser string with an empty 202 (a bot check), so keep it short
 
 
 def download(url):
@@ -121,6 +129,8 @@ def download(url):
         try:
             response = requests.get(url, headers=HEADERS, timeout=120)
             response.raise_for_status()
+            if response.status_code != 200 or not response.content:
+                raise requests.RequestException(f'HTTP {response.status_code}, {len(response.content)} bytes')
             return response.content
         except requests.RequestException as error:
             if attempt == 2:
@@ -129,12 +139,14 @@ def download(url):
 
 
 if __name__ == '__main__':
-    # sha256sums.tsv (committed) is the record of the first download, 2026-12-16. A rerun checks every 'data' file
+    # RAW/<Dataset>/sha256sums.tsv is the record of the first download on this machine (git-ignored, like the data). A rerun checks every 'data' file
     # (PDF, xlsx, image) against it and warns on a difference; a 'context' file (a web page, .html / .json) can change
     # on every fetch, is read by no process script, and is not checked. The rerun writes its own record to
-    # download_record.tsv (git-ignored); without sha256sums.tsv it writes sha256sums.tsv.
-    here = Path(__file__).resolve().parent
-    reference = here / 'sha256sums.tsv'
+    # RAW/<Dataset>/download_record.tsv (git-ignored); without a record it writes sha256sums.tsv.
+    script = Path(__file__).resolve()
+    here = script.parent / script.stem                         # RAW/<Dataset>/: the downloaded files and their records
+    here.mkdir(exist_ok=True)
+    reference = here / 'sha256sums.tsv'                       # beside the files it records
     expected = {}
     if reference.exists():
         for line in reference.read_text(encoding='utf-8').splitlines()[1:]:
@@ -154,11 +166,11 @@ if __name__ == '__main__':
         elif role == 'context':
             status = 'context page, not checked'
         else:
-            status = 'sha256 matches' if expected.get(target.name) == sha256 else 'WARN: DIFFERS from sha256sums.tsv'
+            status = 'sha256 matches' if expected.get(target.name) == sha256 else f'WARN: DIFFERS from {reference.name}'
         if status.startswith('WARN'):
             differences.append(f'{target.name}  {url}')
         print(f'{target.name}  {len(content):,} bytes  {status}', flush=True)
-    (here / ('download_record.tsv' if expected else 'sha256sums.tsv')).write_text('\n'.join(records) + '\n', encoding='utf-8')
+    (here / 'download_record.tsv' if expected else reference).write_text('\n'.join(records) + '\n', encoding='utf-8')
     if differences:
-        print(f'WARN: {len(differences)} data file(s) differ from sha256sums.tsv; the source may have been replaced:')
+        print(f'WARN: {len(differences)} data file(s) differ from {reference.name}; the source may have been replaced:')
         print('\n'.join('  ' + line for line in differences))

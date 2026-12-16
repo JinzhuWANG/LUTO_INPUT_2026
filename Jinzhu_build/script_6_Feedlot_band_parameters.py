@@ -1,7 +1,7 @@
 """Feedlot performance per days-on-feed (DOF) band: band days, liveweight daily gain (ADG) and mortality, transcribed
 from the papers, with citation, table and page. Feeds step 3 of PROCESSED/Feedlot_gain_share/.
 
-    python process_Feedlot_band_parameters.py
+    python script_6_Feedlot_band_parameters.py
 
 Bands are the turnoff bands of the DOF charts (PROCESSED/DOF_turnoff_charts/): <100, 100-199, 200-299, 300+.
 - <100, 100-199, 300+: Wiedemann et al. 2017, Animal Production Science 57, 1149-1162, doi:10.1071/AN15454, Table 1
@@ -15,11 +15,14 @@ Bands are the turnoff bands of the DOF charts (PROCESSED/DOF_turnoff_charts/): <
 
 Writes feedlot_band_parameters.csv (one row per band and parameter: DOF_BAND, PARAMETER, VALUE, UNIT, SOURCE).
 """
+import sys
 from pathlib import Path
 
 import pandas as pd
 
-HERE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'PROCESSED' / 'Feedlot_band_parameters'               # this step's outputs
+OUT.mkdir(parents=True, exist_ok=True)
 WIEDEMANN = 'Wiedemann et al. 2017, Anim. Prod. Sci. 57:1149-1162, doi:10.1071/AN15454, Table 1 p.1151'
 HERD = 'Herd et al. 2011, AFBM J. 8(1):73-76, Table 1 p.75'
 
@@ -46,5 +49,20 @@ for band, days, entry, exit_, mortality, days_source, adg_source, mortality_sour
         {'DOF_BAND': band, 'PARAMETER': 'mortality', 'VALUE': mortality, 'UNIT': 'fraction of head over the feeding period', 'SOURCE': mortality_source},
     ]
 table = pd.DataFrame(rows)
-table.to_csv(HERE / 'feedlot_band_parameters.csv', index=False)
+table.to_csv(OUT / 'feedlot_band_parameters.csv', index=False)
 print(table.pivot(index='DOF_BAND', columns='PARAMETER', values='VALUE').loc[['<100', '100-199', '200-299', '300+']].to_string())
+
+# Check against the build of 2026-12-16 (README, Rebuild): PASS / FAIL per item, exit code 1 on any FAIL
+adg = table[table.PARAMETER == 'liveweight daily gain'].set_index('DOF_BAND').VALUE
+checks = [
+    ('liveweight daily gain <100 d (kg/head/day)', adg['<100'], 1.754, 0.0005),
+    ('liveweight daily gain 100-199 d', adg['100-199'], 1.848, 0.0005),
+    ('liveweight daily gain 200-299 d', adg['200-299'], 1.079, 0.0005),
+    ('liveweight daily gain 300+ d', adg['300+'], 0.991, 0.0005),
+]
+failed = 0
+for name, value, expected, tolerance in checks:
+    passed = abs(value - expected) <= tolerance
+    failed += not passed
+    print(f'{"PASS" if passed else "FAIL"}  {name:55s} {value:>14,.4f}  expected {expected:>14,.4f} +- {tolerance:g}')
+sys.exit(1 if failed else 0)

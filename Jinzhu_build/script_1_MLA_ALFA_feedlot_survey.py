@@ -1,9 +1,9 @@
 """National cattle on feed, quarterly turnoff, capacity and utilisation from the MLA Lot Feeding Briefs and the ALFA/MLA
-feedlot survey media releases downloaded by RAW/MLA_ALFA_feedlot_survey/ (its SOURCES dict lists every PDF).
+feedlot survey media releases downloaded by RAW/MLA_ALFA_feedlot_survey.py (its SOURCES dict lists every PDF) into RAW/MLA_ALFA_feedlot_survey/.
 
-    python process_MLA_ALFA_feedlot_survey.py            (needs pdftotext, from poppler)
+    python script_1_MLA_ALFA_feedlot_survey.py            (needs pdftotext, from poppler)
 
-Text is extracted with `pdftotext -raw`; nothing inside the PDFs is executed. Writes, next to this script:
+Text is extracted with `pdftotext -raw`; nothing inside the PDFs is executed. Writes to PROCESSED/MLA_ALFA_feedlot_survey/:
     mla_feedlot_quarterly.csv  one row per quarter and source: on feed at quarter end, quarterly turnoff, capacity,
                                utilisation; the row used for each quarter is marked 'used' in `note`
     mla_feedlot_annual.csv     calendar-year (CY) and financial-year (FY) rows: turnoff sum, mean of the four
@@ -11,7 +11,8 @@ Text is extracted with `pdftotext -raw`; nothing inside the PDFs is executed. Wr
     parse_log.txt              what was read from each PDF, the header fixes applied, and the disagreements
 
 Selection: for each quarter, the most recently published document that reports it (later documents carry revisions).
-header_fixes.tsv lists the one misprinted column header found in a source PDF.
+HEADER_FIXES (below) lists the one misprinted column header found in a source PDF; the README (section script_1)
+traces it.
 Parser written by Denethor (2026-12-16) for the #135 review; only the way the source list is read was changed here.
 """
 import argparse
@@ -182,18 +183,31 @@ def parse_alfa(lines, log):
     return recs
 
 
+# Column headers misprinted in a source PDF: (file, field, quarter as printed) -> (corrected quarter, or None = drop,
+# reason). The file is file_name(url) of the RAW download.
+HEADER_FIXES = {
+    ('mla_lot-feeding-brief_august-2017.pdf', 'cof', (2016, 4)): (
+        (2016, 2),
+        'Table 1 on-feed year-ago column printed Dec-16 but value 910,967 is Jun-16 (Tables 2-3 of the same brief use '
+        'Jun-16); capacity column 1,240,389 is the real Dec-16 value'),
+    ('mla_lot-feeding-brief_august-2017.pdf', 'util', (2016, 4)): (
+        None,
+        'year-ago utilisation 73% = 910,967 / 1,240,389 mixes Jun-16 on-feed with Dec-16 capacity'),
+}
+
+
 def survey_quarter(recs):
     qs = [r[0] for r in recs if r[1] in FIELDS]
     return max(qs) if qs else None
 
 
 def main():
-    here = Path(__file__).resolve().parent
-    raw = here.parents[1] / 'RAW' / 'MLA_ALFA_feedlot_survey'
-    spec = importlib.util.spec_from_file_location('download', raw / 'download_MLA_ALFA_feedlot_survey.py')
+    root = Path(__file__).resolve().parent
+    raw = root / 'RAW' / 'MLA_ALFA_feedlot_survey'
+    spec = importlib.util.spec_from_file_location('download', root / 'RAW' / 'MLA_ALFA_feedlot_survey.py')
     download = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(download)
-    a = argparse.Namespace(downloads=str(raw), outdir=str(here), pdftotext='pdftotext', fixes=str(here / 'header_fixes.tsv'))
+    a = argparse.Namespace(downloads=str(raw), outdir=str(root / 'PROCESSED' / 'MLA_ALFA_feedlot_survey'), pdftotext='pdftotext')
 
     log = []
     srcs = []
@@ -202,13 +216,7 @@ def main():
         srcs.append({'url': url, 'survey_quarter': quarter, 'publisher': 'MLA' if key.startswith('MLA') else 'ALFA',
                      'filename': download.file_name(url)})
 
-    fixes = {}
-    with open(a.fixes, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader((l for l in f if not l.startswith("#")), delimiter="\t"):
-            pq = tuple(int(x) for x in row["printed_quarter"].split("-Q"))
-            cq = (None if row["corrected_quarter"] == "DROP"
-                  else tuple(int(x) for x in row["corrected_quarter"].split("-Q")))
-            fixes[(row["filename"], row["field"], pq)] = (cq, row["reason"])   # filename = file_name(url) of the RAW file
+    fixes = HEADER_FIXES
 
     # values[(year,q)][field] -> list of (value, url, page, survey_q, detail)
     values = defaultdict(lambda: defaultdict(list))
@@ -386,5 +394,24 @@ def main():
     print("\n".join(log[-(len(disagreements) + 3):]))
 
 
+def check(outdir):
+    """Check against the build of 2026-12-16 (README, Rebuild): PASS / FAIL per item, exit code 1 on any FAIL."""
+    with open(os.path.join(outdir, "mla_feedlot_annual.csv"), newline="", encoding="utf-8") as f:
+        annual = {int(r["period"]): r for r in csv.DictReader(f) if r["period_type"] == "CY"}
+    checks = [
+        ("mean cattle on feed CY2010 (head)", float(annual[2010]["mean_cattle_on_feed_head"]), 751304, 0),
+        ("mean cattle on feed CY2025 (head)", float(annual[2025]["mean_cattle_on_feed_head"]), 1552433, 0),
+        ("implied days on feed CY2010", float(annual[2010]["implied_days_on_feed"]), 108.2, 0.05),
+        ("implied days on feed CY2025", float(annual[2025]["implied_days_on_feed"]), 154.7, 0.05),
+    ]
+    failed = 0
+    for name, value, expected, tolerance in checks:
+        passed = abs(value - expected) <= tolerance
+        failed += not passed
+        print(f'{"PASS" if passed else "FAIL"}  {name:55s} {value:>14,.4f}  expected {expected:>14,.4f} +- {tolerance:g}')
+    sys.exit(1 if failed else 0)
+
+
 if __name__ == "__main__":
     main()
+    check(Path(__file__).resolve().parent / "PROCESSED" / "MLA_ALFA_feedlot_survey")

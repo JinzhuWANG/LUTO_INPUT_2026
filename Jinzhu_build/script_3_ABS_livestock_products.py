@@ -2,7 +2,7 @@
 and financial year (FY), from ABS Livestock Products, Australia (cat. 7215.0), Sep 2026 release, downloaded by
 RAW/ABS_livestock_products_Sep2026/.
 
-    python process_ABS_livestock_products_Sep2026.py
+    python script_3_ABS_livestock_products.py
 
 Series (sheet Data1; the 'Total (State)', 'Original' column of each table):
   Table 9  7215009.xlsx  Meat Produced; CATTLE (excl. calves)  A117733801R  tonnes, per quarter
@@ -15,6 +15,7 @@ t-1 with Mar and Jun of t. Only years with all four quarters are written.
 
 Writes abs_beef_veal_production.csv (long format: YEAR, BASIS, ITEM, VALUE, UNIT) and abs_beef_veal_production.png.
 """
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -24,8 +25,10 @@ import pandas as pd
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-HERE = Path(__file__).resolve().parent
-RAW = HERE.parents[1] / 'RAW' / 'ABS_livestock_products_Sep2026'
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'PROCESSED' / 'ABS_livestock_products_Sep2026'               # this step's outputs
+OUT.mkdir(parents=True, exist_ok=True)
+RAW = ROOT / 'RAW' / 'ABS_livestock_products_Sep2026'
 
 
 def quarterly(file, column_title_start):
@@ -60,11 +63,22 @@ for basis, year_of in (('CY', lambda date: date.year), ('FY', lambda date: date.
         for item, value in row.items():
             records.append({'YEAR': year, 'BASIS': basis, 'ITEM': item, 'VALUE': round(value, 1), 'UNIT': units[item]})
 production = pd.DataFrame(records)
-production.to_csv(HERE / 'abs_beef_veal_production.csv', index=False)
+production.to_csv(OUT / 'abs_beef_veal_production.csv', index=False)
 
 cy = production[(production.BASIS == 'CY') & (production.ITEM == 'beef and veal produced')]
 figure, axis = plt.subplots(figsize=(7, 3.5))
 axis.plot(cy.YEAR, cy.VALUE / 1e6, marker='o', color='#4a6fa5')
 axis.set_ylabel('million tonnes carcass weight'); axis.set_title('ABS beef and veal produced, calendar year (7215.0, Sep 2026)')
-axis.grid(alpha=0.3); figure.tight_layout(); figure.savefig(HERE / 'abs_beef_veal_production.png', dpi=150)
+axis.grid(alpha=0.3); figure.tight_layout(); figure.savefig(OUT / 'abs_beef_veal_production.png', dpi=150)
 print(cy[(cy.YEAR >= 2010)].to_string(index=False))
+
+# Check against the build of 2026-12-16 (README, Rebuild): PASS / FAIL per item, exit code 1 on any FAIL
+checks = [
+    ('beef and veal produced CY2010 (t carcass weight)', cy.set_index('YEAR').VALUE[2010], 2128598, 1),
+]
+failed = 0
+for name, value, expected, tolerance in checks:
+    passed = abs(value - expected) <= tolerance
+    failed += not passed
+    print(f'{"PASS" if passed else "FAIL"}  {name:55s} {value:>14,.4f}  expected {expected:>14,.4f} +- {tolerance:g}')
+sys.exit(1 if failed else 0)

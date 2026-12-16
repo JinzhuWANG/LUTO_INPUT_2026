@@ -1,7 +1,7 @@
 """Share of Australian beef (carcass weight) that is liveweight gain made in feedlots, g(t), 2010-2100, for three
 scenarios of cattle on feed. Reads the other PROCESSED folders; writes the LUTO table feedlot_gain_share.csv.
 
-    python process_Feedlot_gain_share.py
+    python script_7_Feedlot_gain_share.py
 
 Settings (top of the script):
     START     where the scenarios start in 2026: '2023-2025 mean' (default) or '2025 observed' (reproduction only)
@@ -10,17 +10,17 @@ Settings (top of the script):
 
 Steps (every year t is a calendar year, CY):
  1. On-feed share s(t), 2010-2025 = mean of the four quarter-end counts of cattle on feed (MLA/ALFA survey,
-    ../MLA_ALFA_feedlot_survey/) / beef cattle herd at 30 June (ABS, ../ABS_cattle_herd_2024-25/).
+    PROCESSED/MLA_ALFA_feedlot_survey/) / beef cattle herd at 30 June (ABS, PROCESSED/ABS_cattle_herd_2024-25/).
  2. Implied days on feed D(t) = 365 x mean on feed / CY turnoff (same survey table). Used to set the 2010-2013 mix (3)
     and printed beside the mix's own days as a check.
  3. Days-on-feed mix. Turnoff shares per band (<100, 100-199, 200-299, 300+) = the year's mean of the digitised
-    quarterly shares (../DOF_turnoff_charts/): ALFA chart for 2015-2025, MLA slide for 2014 (Sep and Dec quarters).
+    quarterly shares (PROCESSED/DOF_turnoff_charts/): ALFA chart for 2015-2025, MLA slide for 2014 (Sep and Dec quarters).
     2010-2013 have no published mix: the 2014-2015 mean mix, with share moved between <100 and 100-199 so that the
     mix's days equal D(t) (ASSUMPTION). Stock share per band = turnoff share x band days, normalised.
-    Band days, daily gain ADG and mortality: ../Feedlot_band_parameters/.
+    Band days, daily gain ADG and mortality: PROCESSED/Feedlot_band_parameters/.
  4. Carcass gain made in feedlots, A(t) = mean on feed x 365 x C(t), with
-    C(t) = sum over bands of stock share x ADG x (1 - mortality) x dressing (../Dressing_coefficients/).
- 5. g_2010 = A(2010) / ABS beef and veal produced, CY2010 (../ABS_livestock_products_Sep2026/). g(t) for 2011-2025 is
+    C(t) = sum over bands of stock share x ADG x (1 - mortality) x dressing (PROCESSED/Dressing_coefficients/).
+ 5. g_2010 = A(2010) / ABS beef and veal produced, CY2010 (PROCESSED/ABS_livestock_products_Sep2026/). g(t) for 2011-2025 is
     printed as a check only (A(t) / beef and veal of year t).
  6. On-feed scenarios, 2026-2100, held flat after 2050. b = OLS slope of s(t) on t over 2010-2025; L = the START level.
         Low     s = L
@@ -39,6 +39,7 @@ DRESSING settings), and reproduction_check.txt (START '2025 observed', DRESSING 
 the review, 2026-12-16: s 2010 2.83 %, 2025 5.63 %; A 2010 220,810 t; g_2010 0.1037; g 2050 Low 20.1 %,
 Medium 25.3 %, High 35.7 %).
 """
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -56,8 +57,10 @@ END = 2100
 BANDS = ['<100', '100-199', '200-299', '300+']
 UNIT = 'fraction of beef (carcass weight) that is feedlot liveweight gain'
 
-HERE = Path(__file__).resolve().parent
-PROCESSED = HERE.parent
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'PROCESSED' / 'Feedlot_gain_share'               # this step's outputs
+OUT.mkdir(parents=True, exist_ok=True)
+PROCESSED = ROOT / 'PROCESSED'
 
 
 def inputs():
@@ -161,11 +164,11 @@ def build(data, start, dressing_name):
 if __name__ == '__main__':
     data = inputs()
     history, g, facts = build(data, START, DRESSING)
-    history.to_csv(HERE / 'history_2010_2025.csv')
+    history.to_csv(OUT / 'history_2010_2025.csv')
     mix_days = pd.DataFrame({'MIX_DAYS': history.mix_days, 'SURVEY_IMPLIED_DAYS': history.survey_implied_days,
                              'DIFFERENCE_DAYS': (history.mix_days - history.survey_implied_days).round(1), 'MIX_SOURCE': history.mix_source})
-    mix_days.to_csv(HERE / 'mix_days_vs_survey_days.csv')
-    g.drop(columns='on_feed_share_pct').to_csv(HERE / 'feedlot_gain_share.csv', index=False)
+    mix_days.to_csv(OUT / 'mix_days_vs_survey_days.csv')
+    g.drop(columns='on_feed_share_pct').to_csv(OUT / 'feedlot_gain_share.csv', index=False)
 
     # g at selected years for both settings of START and DRESSING
     options = []
@@ -176,7 +179,7 @@ if __name__ == '__main__':
                 options.append({'START': start, 'DRESSING': dressing_name, 'YEAR': row.YEAR, 'SCENARIO': row.SCENARIO,
                                 'on_feed_share_pct': row.on_feed_share_pct, 'g': row.VALUE})
     options = pd.DataFrame(options)
-    options.to_csv(HERE / 'options.csv', index=False)
+    options.to_csv(OUT / 'options.csv', index=False)
 
     # Reproduction of the review's numbers (START '2025 observed', uniform 0.5)
     history_r, g_r, facts_r = build(data, '2025 observed', 'uniform 0.5 (PR / demand model LW_DW)')
@@ -192,9 +195,8 @@ if __name__ == '__main__':
     ]
     report = ['Reproduction check: START = 2025 observed, DRESSING = uniform 0.5 (PR / demand model LW_DW)']
     for name, value, expected, tolerance in checks:
-        report.append(f'{name:14s} {value:12.4f}  expected {expected:10.4f}  {"OK" if abs(value - expected) <= tolerance else "DIFFERS"}')
-    (HERE / 'reproduction_check.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
-    print('\n'.join(report))
+        report.append(f'{"PASS" if abs(value - expected) <= tolerance else "FAIL"}  reproduction {name:14s} {value:12.4f}  expected {expected:10.4f} +- {tolerance:g}')
+    (OUT / 'reproduction_check.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
 
     figure, axis = plt.subplots(figsize=(8, 4))
     colours = {'Low': '#7a9cc6', 'Medium': '#2f5d8a', 'High': '#c96b3b'}
@@ -204,10 +206,35 @@ if __name__ == '__main__':
     axis.axvline(2025.5, color='grey', lw=0.8, ls=':')
     axis.set_ylabel('g, % of beef (carcass weight)'); axis.set_xlim(2010, END); axis.grid(alpha=0.3); axis.legend(frameon=False)
     axis.set_title(f'Feedlot share of beef, g(t): START {START}, dressing {DRESSING}')
-    figure.tight_layout(); figure.savefig(HERE / 'feedlot_gain_share.png', dpi=150)
+    figure.tight_layout(); figure.savefig(OUT / 'feedlot_gain_share.png', dpi=150)
 
     print(f"\nDefaults: START {START}, DRESSING {DRESSING}: g_2010 = {facts['g_2010']:.4f}, OLS slope {facts['slope']:.4f} pp/yr, "
           f"start level {facts['start_level']:.3f} %, future C {facts['future_rate']:.4f} kg/head/day")
     print(g[g.YEAR.isin([2010, 2025, 2026, 2030, 2040, 2050, 2100])].pivot(index='YEAR', columns='SCENARIO', values='VALUE').round(4).to_string())
     print(history[['on_feed_share_pct', 'mix_days', 'survey_implied_days', 'liveweight_gain_kg_per_head_day',
                    'carcass_gain_kg_per_head_day', 'feedlot_carcass_gain_t', 'g_check_A_over_beef_veal']].to_string())
+
+    # Check against the build of 2026-12-16 (README, Rebuild): PASS / FAIL per item, exit code 1 on any FAIL
+    checks = [
+        ('s 2010 (% of beef herd on feed)', history.on_feed_share_pct[2010], 2.8327, 0.0005),
+        ('s 2025 (% of beef herd on feed)', history.on_feed_share_pct[2025], 5.6256, 0.0005),
+        ('liveweight gain net of mortality, min 2010-2025', history.liveweight_gain_kg_per_head_day.min(), 1.5434, 0.001),
+        ('liveweight gain net of mortality, max 2010-2025', history.liveweight_gain_kg_per_head_day.max(), 1.6559, 0.001),
+        ('A 2010 (t carcass gain made in feedlots)', history.feedlot_carcass_gain_t[2010], 261824, 262),
+        ('g_2010 = A 2010 / beef and veal CY2010', facts['g_2010'], 0.1230, 0.0005),
+    ]
+    for year, expected in ((2030, {'Low': 0.2202, 'Medium': 0.2485, 'High': 0.2585}), (2050, {'Low': 0.2202, 'Medium': 0.2842, 'High': 0.4116})):
+        for scenario, value in expected.items():
+            checks.append((f'g {year} {scenario}', g[(g.YEAR == year) & (g.SCENARIO == scenario)].VALUE.iloc[0], value, 0.0005))
+    checks.append(('feedlot_gain_share.csv rows (91 years x 3 scenarios)', len(g), 273, 0))
+    shape_ok = (all(sorted(group.YEAR) == list(range(2010, END + 1)) for _, group in g.groupby('SCENARIO'))
+                and g.VALUE.notna().all() and g.VALUE.between(0, 1).all())
+    checks.append(('feedlot_gain_share.csv: years 2010-2100 each, VALUE in [0, 1] (1 = yes)', float(shape_ok), 1, 0))
+    print()
+    print('\n'.join(report[1:]))
+    failed = sum(line.startswith('FAIL') for line in report[1:])
+    for name, value, expected, tolerance in checks:
+        passed = abs(value - expected) <= tolerance
+        failed += not passed
+        print(f'{"PASS" if passed else "FAIL"}  {name:55s} {value:>14,.4f}  expected {expected:>14,.4f} +- {tolerance:g}')
+    sys.exit(1 if failed else 0)

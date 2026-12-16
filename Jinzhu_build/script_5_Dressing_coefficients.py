@@ -1,7 +1,7 @@
 """Carcass gain per kg of liveweight gain in the feedlot, per days-on-feed (DOF) band: the 'dressing' that turns the
 feedlot's liveweight gain into carcass weight in step 4 of PROCESSED/Feedlot_gain_share/.
 
-    python process_Dressing_coefficients.py
+    python script_5_Dressing_coefficients.py
 
 Definitions (all weights hot standard carcass weight, HSCW, and full liveweight, LW):
     whole-animal dressing   DP_exit = HSCW / exit LW
@@ -27,12 +27,15 @@ reproduction switch) is below all of them, and below every r here.
 Writes dressing_datasets.csv (each dataset with DP_exit and r at the three DP_entry) and dressing_coefficients.csv
 (DOF_BAND, DRESSING, VALUE, UNIT, SOURCE) for both switches: 'per band 0.55/0.62' and 'uniform 0.5'.
 """
+import sys
 from pathlib import Path
 from statistics import median
 
 import pandas as pd
 
-HERE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'PROCESSED' / 'Dressing_coefficients'               # this step's outputs
+OUT.mkdir(parents=True, exist_ok=True)
 ENTRY_DP = (0.51, 0.525, 0.54)
 
 datasets = pd.DataFrame([
@@ -52,7 +55,7 @@ datasets['DP_EXIT'] = (datasets.HSCW_KG / datasets.EXIT_LW_KG).round(4)
 for entry_dp in ENTRY_DP:
     datasets[f'R_AT_ENTRY_DP_{entry_dp}'] = ((datasets.HSCW_KG - entry_dp * datasets.ENTRY_LW_KG)
                                              / (datasets.EXIT_LW_KG - datasets.ENTRY_LW_KG)).round(3)
-datasets.round(2).to_csv(HERE / 'dressing_datasets.csv', index=False)
+datasets.round(2).to_csv(OUT / 'dressing_datasets.csv', index=False)
 
 short_fed = datasets[datasets.MARKET == 'short-fed']
 export = datasets[datasets.MARKET == 'export / long-fed']
@@ -72,5 +75,19 @@ coefficients = pd.DataFrame(
     + [{'DOF_BAND': band, 'DRESSING': 'uniform 0.5 (PR / demand model LW_DW)', 'VALUE': 0.5,
         'UNIT': 'kg carcass weight per kg liveweight', 'SOURCE': 'reproduction switch: the value Xinhao_build uses'}
        for band in ('<100', '100-199', '200-299', '300+')])
-coefficients.to_csv(HERE / 'dressing_coefficients.csv', index=False)
+coefficients.to_csv(OUT / 'dressing_coefficients.csv', index=False)
 print(datasets[['DATASET', 'DP_EXIT', 'R_AT_ENTRY_DP_0.51', 'R_AT_ENTRY_DP_0.525', 'R_AT_ENTRY_DP_0.54']].to_string(index=False))
+
+# Check against the build of 2026-12-16 (README, Rebuild): PASS / FAIL per item, exit code 1 on any FAIL
+checks = [
+    ('r <100 d at entry DP 0.525 (B.FLT.1022 domestic)', short_fed['R_AT_ENTRY_DP_0.525'].iloc[0], 0.5436, 0.0005),
+    ('median r, 8 export / long-fed datasets, entry DP 0.525', export_median, 0.6215, 0.0005),
+    ('dressing default <100 d', coefficients.set_index(['DRESSING', 'DOF_BAND']).VALUE[('per band 0.55/0.62', '<100')], 0.55, 0),
+    ('dressing default 300+ d', coefficients.set_index(['DRESSING', 'DOF_BAND']).VALUE[('per band 0.55/0.62', '300+')], 0.62, 0),
+]
+failed = 0
+for name, value, expected, tolerance in checks:
+    passed = abs(value - expected) <= tolerance
+    failed += not passed
+    print(f'{"PASS" if passed else "FAIL"}  {name:55s} {value:>14,.4f}  expected {expected:>14,.4f} +- {tolerance:g}')
+sys.exit(1 if failed else 0)

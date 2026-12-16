@@ -1,11 +1,14 @@
-"""Download the open-access papers behind the per-band feedlot performance (days on feed, entry and exit liveweight,
-daily gain, mortality). Download only; the transcribed values are PROCESSED/Feedlot_band_parameters/.
+"""Download the ABS cattle herd series at 30 June, 2005 to 2025.
 
-    python download_Feedlot_performance_papers.py
+    python RAW/ABS_cattle_herd_2024-25.py
 
-Wiedemann et al. (2017), Animal Production Science 57, 1149-1162, doi:10.1071/AN15454, Table 1 p.1151, is closed
-access: it is not downloaded here (see README.md); only its Crossref record is.
-SOURCES: key = source, year and table/page; value = the file's URL. sha256sums.tsv records every download.
+Source: ABS, Australian Agriculture: Livestock, 2024-25 (released 28 Apr 2026), data cube 'Cattle herd series 2005 to
+2025' (xlsx). These are ABS experimental estimates: one consistent series for 2005-2025.
+Used: Table 1, row 'Australia', data item 'Beef cattle - Total (no.)', read by script_2_ABS_cattle_herd.py.
+Licence: Creative Commons Attribution 4.0 (ABS).
+
+SOURCES: key = source, release and table; value = the file's URL. The file is saved in RAW/ABS_cattle_herd_2024-25/;
+RAW/ABS_cattle_herd_2024-25/sha256sums.tsv records the first download.
 """
 import hashlib
 import time
@@ -15,12 +18,10 @@ from pathlib import Path
 import requests
 
 SOURCES = {
-    'Herd et al. 2011, AFBM Journal 8(1) 73-76, Table 1 p.75 (Angus, 251 days on feed)': 'https://ageconsearch.umn.edu/record/120913/files/Herd_08.pdf',
-    'Wiedemann et al. 2017, Animal Production Science 57:1149-1162, doi:10.1071/AN15454 (Crossref record only; paper closed access)': 'https://api.crossref.org/works/10.1071/AN15454',
+    'ABS Australian Agriculture: Livestock, 2024-25 release, Cattle herd series 2005 to 2025 (xlsx), Table 1 Beef cattle - Total': 'https://www.abs.gov.au/statistics/industry/agriculture/australian-agriculture-livestock/2024-25/AALDC_Cattle%20herd%20series_2005_to_2025.xlsx',
 }
 
 FILE_NAMES = {
-    'https://api.crossref.org/works/10.1071/AN15454': 'crossref_AN15454.json',
 }
 
 
@@ -30,8 +31,8 @@ def file_name(url):
     return FILE_NAMES.get(url) or urllib.parse.unquote(urllib.parse.urlparse(url).path.rstrip('/').rsplit('/', 1)[-1])
 
 
-HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
-                         'Chrome/124.0 Safari/537.36'}   # Beef Central and MLA refuse the requests default
+HEADERS = {'User-Agent': 'Mozilla/5.0'}   # Beef Central and MLA refuse the requests default; AgEcon Search answers a
+                                          # full browser string with an empty 202 (a bot check), so keep it short
 
 
 def download(url):
@@ -40,6 +41,8 @@ def download(url):
         try:
             response = requests.get(url, headers=HEADERS, timeout=120)
             response.raise_for_status()
+            if response.status_code != 200 or not response.content:
+                raise requests.RequestException(f'HTTP {response.status_code}, {len(response.content)} bytes')
             return response.content
         except requests.RequestException as error:
             if attempt == 2:
@@ -48,12 +51,14 @@ def download(url):
 
 
 if __name__ == '__main__':
-    # sha256sums.tsv (committed) is the record of the first download, 2026-12-16. A rerun checks every 'data' file
+    # RAW/<Dataset>/sha256sums.tsv is the record of the first download on this machine (git-ignored, like the data). A rerun checks every 'data' file
     # (PDF, xlsx, image) against it and warns on a difference; a 'context' file (a web page, .html / .json) can change
     # on every fetch, is read by no process script, and is not checked. The rerun writes its own record to
-    # download_record.tsv (git-ignored); without sha256sums.tsv it writes sha256sums.tsv.
-    here = Path(__file__).resolve().parent
-    reference = here / 'sha256sums.tsv'
+    # RAW/<Dataset>/download_record.tsv (git-ignored); without a record it writes sha256sums.tsv.
+    script = Path(__file__).resolve()
+    here = script.parent / script.stem                         # RAW/<Dataset>/: the downloaded files and their records
+    here.mkdir(exist_ok=True)
+    reference = here / 'sha256sums.tsv'                       # beside the files it records
     expected = {}
     if reference.exists():
         for line in reference.read_text(encoding='utf-8').splitlines()[1:]:
@@ -73,11 +78,11 @@ if __name__ == '__main__':
         elif role == 'context':
             status = 'context page, not checked'
         else:
-            status = 'sha256 matches' if expected.get(target.name) == sha256 else 'WARN: DIFFERS from sha256sums.tsv'
+            status = 'sha256 matches' if expected.get(target.name) == sha256 else f'WARN: DIFFERS from {reference.name}'
         if status.startswith('WARN'):
             differences.append(f'{target.name}  {url}')
         print(f'{target.name}  {len(content):,} bytes  {status}', flush=True)
-    (here / ('download_record.tsv' if expected else 'sha256sums.tsv')).write_text('\n'.join(records) + '\n', encoding='utf-8')
+    (here / 'download_record.tsv' if expected else reference).write_text('\n'.join(records) + '\n', encoding='utf-8')
     if differences:
-        print(f'WARN: {len(differences)} data file(s) differ from sha256sums.tsv; the source may have been replaced:')
+        print(f'WARN: {len(differences)} data file(s) differ from {reference.name}; the source may have been replaced:')
         print('\n'.join('  ' + line for line in differences))

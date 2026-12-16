@@ -1,11 +1,29 @@
-"""Download the sources of the dressing coefficients: carcass weight (HSCW) over liveweight at feedlot exit, and the
-liveweight and carcass weights from which the carcass gain per kg of liveweight gain is derived. Download only; the
-derivation is PROCESSED/Dressing_coefficients/. Herd et al. 2011 (final weight and HSCW, Table 1) is downloaded by
-RAW/Feedlot_performance_papers/.
+"""Download the sources of the dressing coefficients: hot standard carcass weight (HSCW) and liveweight (LW) at
+entry and exit for Australian grain-fed cattle, and the entry-dressing guide. script_5_Dressing_coefficients.py
+transcribes the values and derives the carcass gain per kg of liveweight gain.
 
-    python download_Dressing_coefficients.py
+    python RAW/Dressing_coefficients.py
 
-SOURCES: key = source, report number and table/page; value = the file's URL. sha256sums.tsv records every download.
+Values used, by SOURCES key:
+    MLA B.FLT.1022 (2025), short lairage: Table 2 p.21-22, p.12 and p.18; whole-animal HSCW / exit LW 53.0 / 56.1 /
+        57.8 % (domestic heifers 75 d; short-fed export 125 d; long-fed Wagyu 340 d), with entry LW.
+    FutureBeef (Qld DAF), 'Live assessing to meet market specifications': Table 2, reproducing NSW DPI Primefact 340
+        (2007): young cattle at fat score 2 dress 51-54 % (HSCW, about 2 h off pasture); the entry-dressing
+        assumption. The Primefact itself is behind a bot filter.
+    MLA B.FLT.4017 (2023): Table 1 p.16, p.13; 2,226 steers, 176 d, 54.6 % on exit truck weight.
+    MLA B.FLT.4020 (2024): p.14, p.19; long-fed Angus 280 d, 56.7 % (corroborates; no entry weight at day 0, so not
+        in the r table).
+    MLA P.PSH.1353 (2023): Table 4 p.17, Table 7 p.19; F1 Wagyu 275 d (Beef Central copy of the MLA report).
+    MRC M.112 (1996): Table 4 p.10; Beef City trial, about 150 d, 57.3 %.
+    MLA M.112B (1996): Table 2.2 p.16; southern steers, 200 d, 55.9 %.
+    MRC DAQ.065: Experiment 21414 text; Santa Gertrudis-cross, 208 d.
+Herd et al. 2011 (Table 1 p.75, final weight and HSCW) is downloaded by RAW/Feedlot_performance_papers.py.
+
+Licence: copyright MLA / Queensland Government (FutureBeef) / the authors; publicly downloadable; not committed
+(Rule 2).
+
+SOURCES: key = source, report number and table/page; value = the file's URL. Files are saved in
+RAW/Dressing_coefficients/; RAW/Dressing_coefficients/sha256sums.tsv records the first download.
 """
 import hashlib
 import time
@@ -36,8 +54,8 @@ def file_name(url):
     return FILE_NAMES.get(url) or urllib.parse.unquote(urllib.parse.urlparse(url).path.rstrip('/').rsplit('/', 1)[-1])
 
 
-HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
-                         'Chrome/124.0 Safari/537.36'}   # Beef Central and MLA refuse the requests default
+HEADERS = {'User-Agent': 'Mozilla/5.0'}   # Beef Central and MLA refuse the requests default; AgEcon Search answers a
+                                          # full browser string with an empty 202 (a bot check), so keep it short
 
 
 def download(url):
@@ -46,6 +64,8 @@ def download(url):
         try:
             response = requests.get(url, headers=HEADERS, timeout=120)
             response.raise_for_status()
+            if response.status_code != 200 or not response.content:
+                raise requests.RequestException(f'HTTP {response.status_code}, {len(response.content)} bytes')
             return response.content
         except requests.RequestException as error:
             if attempt == 2:
@@ -54,12 +74,14 @@ def download(url):
 
 
 if __name__ == '__main__':
-    # sha256sums.tsv (committed) is the record of the first download, 2026-12-16. A rerun checks every 'data' file
+    # RAW/<Dataset>/sha256sums.tsv is the record of the first download on this machine (git-ignored, like the data). A rerun checks every 'data' file
     # (PDF, xlsx, image) against it and warns on a difference; a 'context' file (a web page, .html / .json) can change
     # on every fetch, is read by no process script, and is not checked. The rerun writes its own record to
-    # download_record.tsv (git-ignored); without sha256sums.tsv it writes sha256sums.tsv.
-    here = Path(__file__).resolve().parent
-    reference = here / 'sha256sums.tsv'
+    # RAW/<Dataset>/download_record.tsv (git-ignored); without a record it writes sha256sums.tsv.
+    script = Path(__file__).resolve()
+    here = script.parent / script.stem                         # RAW/<Dataset>/: the downloaded files and their records
+    here.mkdir(exist_ok=True)
+    reference = here / 'sha256sums.tsv'                       # beside the files it records
     expected = {}
     if reference.exists():
         for line in reference.read_text(encoding='utf-8').splitlines()[1:]:
@@ -79,11 +101,11 @@ if __name__ == '__main__':
         elif role == 'context':
             status = 'context page, not checked'
         else:
-            status = 'sha256 matches' if expected.get(target.name) == sha256 else 'WARN: DIFFERS from sha256sums.tsv'
+            status = 'sha256 matches' if expected.get(target.name) == sha256 else f'WARN: DIFFERS from {reference.name}'
         if status.startswith('WARN'):
             differences.append(f'{target.name}  {url}')
         print(f'{target.name}  {len(content):,} bytes  {status}', flush=True)
-    (here / ('download_record.tsv' if expected else 'sha256sums.tsv')).write_text('\n'.join(records) + '\n', encoding='utf-8')
+    (here / 'download_record.tsv' if expected else reference).write_text('\n'.join(records) + '\n', encoding='utf-8')
     if differences:
-        print(f'WARN: {len(differences)} data file(s) differ from sha256sums.tsv; the source may have been replaced:')
+        print(f'WARN: {len(differences)} data file(s) differ from {reference.name}; the source may have been replaced:')
         print('\n'.join('  ' + line for line in differences))
